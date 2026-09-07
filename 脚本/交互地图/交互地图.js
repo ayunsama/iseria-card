@@ -657,13 +657,22 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     function resetView() { _z = 1; _x = 0; _y = 0; applyT(); }
     function zoomAt(cx, cy, factor) {
         const old = _z;
-        _z = Math.min(6, Math.max(1, _z * factor));
-        if (_z === 1) { _x = 0; _y = 0; applyT(); return; }
+        _z = Math.min(8, Math.max(0.5, _z * factor));
         const r = stageWrap.getBoundingClientRect();
         const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
         _x = px - (px - _x) * (_z / old);
         _y = py - (py - _y) * (_z / old);
+        clampPan();
         applyT();
+    }
+    function clampPan() {
+        // 防止地图被拖到完全看不见
+        const r = stageWrap.getBoundingClientRect();
+        const fw = r.width * _z, fh = r.height * _z;
+        const maxX = Math.max(0, (fw - r.width) / 2 + 50);
+        const maxY = Math.max(0, (fh - r.height) / 2 + 50);
+        _x = Math.min(maxX, Math.max(-maxX, _x));
+        _y = Math.min(maxY, Math.max(-maxY, _y));
     }
     stageWrap.addEventListener('wheel', e => {
         e.preventDefault();
@@ -673,7 +682,9 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     const _ptrs = new Map();
     let _pinch = null;
     stageWrap.addEventListener('pointerdown', e => {
+        e.preventDefault();
         if (e.pointerType === 'mouse' && e.button !== 0) return;
+        try { stageWrap.setPointerCapture(e.pointerId); } catch(_) {}
         _ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (_ptrs.size === 1) { _drag = { x: e.clientX, y: e.clientY, px: _x, py: _y, moved: false }; _pinch = null; }
         else if (_ptrs.size === 2) {
@@ -684,6 +695,7 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     });
     stageWrap.addEventListener('pointermove', e => {
         if (!_ptrs.has(e.pointerId)) return;
+        e.preventDefault();
         _ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (_ptrs.size === 2 && _pinch) {
             const pts = [..._ptrs.values()];
@@ -693,7 +705,7 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
         } else if (_drag) {
             const dx = e.clientX - _drag.x, dy = e.clientY - _drag.y;
             if (Math.abs(dx) + Math.abs(dy) > 5) _drag.moved = true;
-            if (_drag.moved && _z > 1) { _x = _drag.px + dx; _y = _drag.py + dy; applyT(); }
+            if (_drag.moved) { _x = _drag.px + dx; _y = _drag.py + dy; clampPan(); applyT(); }
         }
     });
     function ptrUp(e) {
