@@ -150,6 +150,13 @@
         .power-name::before { content: '❖ '; color: #7a4ad0; }
         .power-desc { font-size: 12px; color: #3a2060; line-height: 1.7; font-weight: 600; }
         .ougi-sec { font-size: 12px; font-weight: 800; letter-spacing: 2px; padding: 10px 0 4px; color: #8a5a10; }
+        .mech-block { border: 1px solid #a04030; border-left: 4px solid #903020; border-radius: 0 5px 5px 0; padding: 10px 12px; margin: 6px 0; background: linear-gradient(90deg, rgba(160,50,30,0.08), rgba(160,50,30,0.02)); box-shadow: inset 0 0 8px rgba(160,50,30,0.05); }
+        .npc-style .mech-block { border-color: #a04030; border-left-color: #903020; background: linear-gradient(90deg, rgba(160,50,30,0.08), rgba(160,50,30,0.02)); }
+        .summon-style .mech-block, .contract-style .mech-block { border-color: #a04030; border-left-color: #903020; background: linear-gradient(90deg, rgba(160,50,30,0.08), rgba(160,50,30,0.02)); }
+        .mech-name { font-size: 13px; font-weight: 800; color: #6a1a00; letter-spacing: 1px; margin-bottom: 4px; }
+        .mech-name::before { content: '⚡ '; color: #903020; }
+        .mech-desc { font-size: 12px; color: #4a1510; line-height: 1.7; font-weight: 600; }
+        .mech-sec { font-size: 12px; font-weight: 800; letter-spacing: 2px; padding: 10px 0 4px; color: #903020; }
         .power-sec { font-size: 12px; font-weight: 800; letter-spacing: 2px; padding: 10px 0 4px; color: #5a2aa0; }
 
         .tag-area { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
@@ -650,19 +657,20 @@
             return h;
         }
 
-        function mechBlockList(list){
-            var h='';
-            if(!list||!list.length)return h;
-            h+='<div style="margin:10px 0 4px;display:flex;align-items:center;gap:6px;"><span style="font-weight:bold;color:#e8c878;letter-spacing:2px;">⚠ 机制</span><span style="font-size:10px;color:#c98a8a;">改写战斗规程的独特规则——先侦察，再破解</span></div>';
-            for(var i=0;i<list.length;i++){
-                var raw=String(list[i]||'').trim();if(!raw)continue;
-                var idx=raw.indexOf('：');if(idx<0)idx=raw.indexOf(':');
-                var nm=(idx>-1?raw.slice(0,idx):raw).trim();
-                var ds=(idx>-1?raw.slice(idx+1):'').trim();
-                h+='<div style="background:linear-gradient(135deg,rgba(120,30,30,.18),rgba(60,20,20,.28));border:1px solid rgba(200,90,90,.55);border-left:3px solid #c05050;border-radius:5px;padding:8px 10px;margin-bottom:6px;">';
-                h+='<div style="font-weight:bold;color:#e89a9a;letter-spacing:1px;">☠ '+nm+'</div>';
-                if(ds)h+='<div style="font-size:12px;line-height:1.6;color:#dcc4c4;margin-top:3px;">'+ds+'</div>';
-                h+='</div>';
+        function mechBlockList(list, secCls, secLabel, nameCls, descCls) {
+            var h = '';
+            if (!list || !list.length) return h;
+            h += '<div class="' + secCls + '">' + secLabel + '</div>';
+            for (var i = 0; i < list.length; i++) {
+                var raw = String(list[i] || '').trim();
+                if (!raw) continue;
+                var idx = raw.indexOf('：');
+                var nm = (idx > -1 ? raw.slice(0, idx) : raw).trim();
+                var ds = (idx > -1 ? raw.slice(idx + 1) : '').trim();
+                h += '<div class="mech-block">';
+                h += '<div class="' + nameCls + '">' + nm + '</div>';
+                if (ds) h += '<div class="' + descCls + '">' + ds + '</div>';
+                h += '</div>';
             }
             return h;
         }
@@ -1056,7 +1064,7 @@
             if(d.abilities.length>0){h+='<div class="sec-head">◆ 特殊能力</div>';for(var k=0;k<d.abilities.length;k++){var b=d.abilities[k];h+='<div class="abl-block"><div class="abl-name">✦ '+b.name+'</div><div class="abl-desc">'+b.desc+'</div></div>';}}
 if(d.ougis.length>0){h+=ougiBlockList(d.ougis,'ougi-sec','✧ 奥义','ougi-name','ougi-desc');}
 if(d.powers.length>0){h+=ougiBlockList(d.powers,'power-sec','❖ 权能','power-name','power-desc');}
-if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
+if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','⚠ 机制','mech-name','mech-desc');}
             if(d.weak||d.resist||d.immune){h+='<div class="sec-head">◆ 弱点与抗性</div><div class="tag-area">';if(d.weak)h+='<span class="r-tag r-weak">弱点: '+d.weak+'</span>';if(d.resist)h+='<span class="r-tag r-resist">抗性: '+d.resist+'</span>';if(d.immune)h+='<span class="r-tag r-immune">免疫: '+d.immune+'</span>';h+='</div>';}
             if(d.loot.length>0){h+='<div class="sec-head">◆ 战利品</div>';for(var l=0;l<d.loot.length;l++){h+='<div class="loot-line"><span>'+d.loot[l].item+'</span><span class="loot-rate">'+d.loot[l].rate+'</span></div>';}}
             if(d.status){h+='<div class="status-block"><div class="status-label">⚠ 状态效果</div><div class="status-text">'+d.status+'</div></div>';}
@@ -1112,7 +1120,7 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
             if(d.abilities.length>0){h+='<div class="sec-head">◆ 特殊能力</div>';for(var k=0;k<d.abilities.length;k++){var b=d.abilities[k];h+='<div class="abl-block"><div class="abl-name">✦ '+b.name+'</div><div class="abl-desc">'+b.desc+'</div></div>';}}
 if(d.ougis.length>0){h+=ougiBlockList(d.ougis,'ougi-sec','✧ 奥义','ougi-name','ougi-desc');}
 if(d.powers.length>0){h+=ougiBlockList(d.powers,'power-sec','❖ 权能','power-name','power-desc');}
-if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
+if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','⚠ 机制','mech-name','mech-desc');}
             if(d.weak||d.resist||d.immune){h+='<div class="sec-head">◆ 弱点与抗性</div><div class="tag-area">';if(d.weak)h+='<span class="r-tag r-weak">弱点: '+d.weak+'</span>';if(d.resist)h+='<span class="r-tag r-resist">抗性: '+d.resist+'</span>';if(d.immune)h+='<span class="r-tag r-immune">免疫: '+d.immune+'</span>';h+='</div>';}
             if(d.loot.length>0){h+='<div class="sec-head">◆ 战利品</div>';for(var l=0;l<d.loot.length;l++){h+='<div class="loot-line"><span>'+d.loot[l].item+'</span><span class="loot-rate">'+d.loot[l].rate+'</span></div>';}}
             if(d.status){h+='<div class="status-block"><div class="status-label">⚠ 状态效果</div><div class="status-text">'+d.status+'</div></div>';}
@@ -1209,7 +1217,7 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
             /* 奥义 / 权能 */
             if(d.ougis.length>0){h+=ougiBlockList(d.ougis,'ougi-sec','✧ 奥义','ougi-name','ougi-desc');}
             if(d.powers.length>0){h+=ougiBlockList(d.powers,'power-sec','❖ 权能','power-name','power-desc');}
-if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
+if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','⚠ 机制','mech-name','mech-desc');}
 
             /* 装备栏 */
             if(d.equips && d.equips.length>0){
@@ -1311,7 +1319,7 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
             if(d.abilities.length>0){h+='<div class="sec-head">◆ 特殊能力</div>';for(var k=0;k<d.abilities.length;k++){var b=d.abilities[k];h+='<div class="abl-block"><div class="abl-name">✦ '+b.name+'</div><div class="abl-desc">'+b.desc+'</div></div>';}}
 if(d.ougis.length>0){h+=ougiBlockList(d.ougis,'ougi-sec','✧ 奥义','ougi-name','ougi-desc');}
 if(d.powers.length>0){h+=ougiBlockList(d.powers,'power-sec','❖ 权能','power-name','power-desc');}
-if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
+if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','⚠ 机制','mech-name','mech-desc');}
             if(d.weak||d.resist||d.immune){h+='<div class="sec-head">◆ 弱点与抗性</div><div class="tag-area">';if(d.weak)h+='<span class="r-tag r-weak">弱点: '+d.weak+'</span>';if(d.resist)h+='<span class="r-tag r-resist">抗性: '+d.resist+'</span>';if(d.immune)h+='<span class="r-tag r-immune">免疫: '+d.immune+'</span>';h+='</div>';}
             if(d.appear){h+='<div class="sec-head">◆ 外貌</div><div class="appear-area">'+d.appear+'</div>';}
             if(d.status){h+='<div class="status-block"><div class="status-label">⚠ 状态效果</div><div class="status-text">'+d.status+'</div></div>';}
@@ -1414,7 +1422,7 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
             if(d.abilities.length>0){h+='<div class="sec-head">◆ 特殊能力</div>';for(var k=0;k<d.abilities.length;k++){var b=d.abilities[k];h+='<div class="abl-block"><div class="abl-name">✦ '+b.name+'</div><div class="abl-desc">'+b.desc+'</div></div>';}}
 if(d.ougis.length>0){h+=ougiBlockList(d.ougis,'ougi-sec','✧ 奥义','ougi-name','ougi-desc');}
 if(d.powers.length>0){h+=ougiBlockList(d.powers,'power-sec','❖ 权能','power-name','power-desc');}
-if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics);}
+if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','⚠ 机制','mech-name','mech-desc');}
             if(d.breath){h+='<div class="sec-head">◆ 龙息</div>';h+='<div class="breath-block"><div class="abl-name">'+elementIco(d.element)+' '+d.breath.name+'（'+(d.element||'')+'）</div><div class="abl-desc">伤害 '+d.breath.dmg+(d.breath.range?' · 范围 '+d.breath.range:'')+(d.breath.cd?' · 冷却 '+d.breath.cd:'')+'</div></div>';}
             if(d.weak||d.resist||d.immune){h+='<div class="sec-head">◆ 弱点与抗性</div><div class="tag-area">';if(d.weak)h+='<span class="r-tag r-weak">弱点: '+d.weak+'</span>';if(d.resist)h+='<span class="r-tag r-resist">抗性: '+d.resist+'</span>';if(d.immune)h+='<span class="r-tag r-immune">免疫: '+d.immune+'</span>';h+='</div>';}
             if(d.personality){h+='<div class="sec-head">◆ 性格</div><div class="trait-area">';var ts=d.personality.split(/[,，、]/);for(var x=0;x<ts.length;x++){var tr=ts[x].trim();if(tr)h+='<span class="trait-chip">'+tr+'</span>';}h+='</div>';}
