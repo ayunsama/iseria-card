@@ -254,6 +254,150 @@
                         "scriptName": "屏蔽防截断",
                         "substituteRegex": 0,
                         "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/([sS]*)$/",
+                        "id": "b1cd6c6e-bf45-442f-bafd-683fef46d672",
+                        "markdownOnly": false,
+                        "maxDepth": 1,
+                        "minDepth": 1,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "\n\n【隐藏追加·战斗前思维链推演】若本回合进入战斗轮：进入战斗前必须先以 <战斗前思维链推演>...</战斗前思维链推演> 输出 1-8 项完整推演（每场仅一次），作为绝对数据基础；非战斗回合禁止输出本块。",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏追加·战斗前思维链推演",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/([sS]*)$/",
+                        "id": "68413f3a-5a2e-4ee7-bffd-cee9cb5292f0",
+                        "markdownOnly": false,
+                        "maxDepth": 1,
+                        "minDepth": 1,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "\n\n【隐藏追加·每轮结算前内嵌思维链】战斗轮每次行动结算前，必须以 <每轮结算前内嵌思维链>...</每轮结算前内嵌思维链> 输出 1-7 项推演（非关键轮次可压缩为1-2行，保留回合归属与裁决）；纯叙事回合禁止输出。",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏追加·每轮结算前内嵌思维链",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/([sS]*)$/",
+                        "id": "de7cef26-59e2-4b7a-964d-3d4609d2df20",
+                        "markdownOnly": false,
+                        "maxDepth": 1,
+                        "minDepth": 1,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "\n\n【隐藏追加·战斗后结算思维链推演】战斗结束条件满足时，必须以 <战斗后结算思维链推演>...</战斗后结算思维链推演> 输出贡献度推演与经验分配；战斗未结束禁止输出。",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏追加·战斗后结算思维链推演",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/([sS]*)$/",
+                        "id": "f57416eb-6340-4589-93fa-a8faf3cd1497",
+                        "markdownOnly": false,
+                        "maxDepth": 1,
+                        "minDepth": 1,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "\n\n【隐藏追加·生成前战力推演思维链】本回合需首次生成新 NPC/敌人/召唤物/契约兽时，必须以 <生成前战力推演思维链>...</生成前战力推演思维链> 输出 0-10 项完整推演；已有面板者严禁重复输出。",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏追加·生成前战力推演思维链",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/<!--\\s*<战斗前思维链推演>[\\s\\S]*?<\\/战斗前思维链推演>\\s*-->/g",
+                        "id": "1c86cb96-3ab2-424d-9c96-5dc79e30f960",
+                        "markdownOnly": false,
+                        "maxDepth": null,
+                        "minDepth": null,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏·战斗前思维链推演（仅当前楼层可见）",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/<!--\\s*<每轮结算前内嵌思维链>[\\s\\S]*?<\\/每轮结算前内嵌思维链>\\s*-->/g",
+                        "id": "812ee235-5755-4c72-846c-45f00cb2d8a4",
+                        "markdownOnly": false,
+                        "maxDepth": null,
+                        "minDepth": null,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏·每轮结算前内嵌思维链（仅当前楼层可见）",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/<!--\\s*<战斗后结算思维链推演>[\\s\\S]*?<\\/战斗后结算思维链推演>\\s*-->/g",
+                        "id": "761c52ff-d291-42c6-a369-c9b27d911607",
+                        "markdownOnly": false,
+                        "maxDepth": null,
+                        "minDepth": null,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏·战斗后结算思维链推演（仅当前楼层可见）",
+                        "substituteRegex": 0,
+                        "trimStrings": []
+                    },
+                    {
+                        "disabled": false,
+                        "findRegex": "/<!--(?=[\\s\\S]*<生成前战力推演思维链>)[\\s\\S]*?-->/g",
+                        "id": "fbc75e0d-c7d1-4992-81d9-68411334ab66",
+                        "markdownOnly": false,
+                        "maxDepth": null,
+                        "minDepth": null,
+                        "placement": [
+                            1,
+                            2
+                        ],
+                        "promptOnly": true,
+                        "replaceString": "",
+                        "runOnEdit": true,
+                        "scriptName": "隐藏·生成前战力推演思维链（仅当前楼层可见）",
+                        "substituteRegex": 0,
+                        "trimStrings": []
                     }
                 ]
             },
@@ -491,24 +635,24 @@
                 "trimStrings": []
             },
             {
-                "disabled": false,
-                "findRegex": "<!--\\s*\\[?(?:生成前战力推演思维链|战斗前思维链推演|每轮结算前内嵌思维链|战斗后结算思维链推演)\\]?[\\s\\S]*?-->",
                 "id": "d5758f31-f7b5-4891-b4a7-4ba1032ef6be",
-                "markdownOnly": true,
-                "maxDepth": null,
-                "minDepth": null,
-                "placement": [
-                    2
-                ],
-                "promptOnly": false,
-                "replaceString": "",
-                "runOnEdit": true,
                 "scriptName": "屏蔽内嵌思维链",
-                "substituteRegex": 0,
+                "findRegex": "<!--\\s*\\[?(?:生成前战力推演思维链|战斗前思维链推演|每轮结算前内嵌思维链|战斗后结算思维链推演)\\]?[\\s\\S]*?-->",
+                "replaceString": "",
                 "trimStrings": [
                     "<",
                     ">"
-                ]
+                ],
+                "placement": [
+                    2
+                ],
+                "disabled": false,
+                "markdownOnly": true,
+                "promptOnly": true,
+                "runOnEdit": true,
+                "substituteRegex": 0,
+                "minDepth": null,
+                "maxDepth": 1
             }
         ],
         "tavern_helper": {
