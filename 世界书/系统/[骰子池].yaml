@@ -1,0 +1,72 @@
+[骰子池]
+
+以下为骰子池；请按照顺序在正文取用：
+
+  d20_1: {{roll 1d20}}
+  d20_2: {{roll 1d20}}
+  d20_3: {{roll 1d20}}
+  d20_4: {{roll 1d20}}
+  d20_5: {{roll 1d20}}
+  d20_6: {{roll 1d20}}
+  d20_7: {{roll 1d20}}
+  d20_8: {{roll 1d20}}
+  d20_9: {{roll 1d20}}
+  d20_10: {{roll 1d20}}
+
+[d12池] - 巨斧/重锤伤害
+  d12_1: {{roll 1d12}}
+  d12_2: {{roll 1d12}}
+  d12_3: {{roll 1d12}}
+  d12_4: {{roll 1d12}}
+  d12_5: {{roll 1d12}}
+
+[d10池] - 长柄武器/部分魔法
+  d10_1: {{roll 1d10}}
+  d10_2: {{roll 1d10}}
+  d10_3: {{roll 1d10}}
+  d10_4: {{roll 1d10}}
+  d10_5: {{roll 1d10}}
+
+[d8池] - 长剑/战斧/治疗术
+  d8_1: {{roll 1d8}}
+  d8_2: {{roll 1d8}}
+  d8_3: {{roll 1d8}}
+  d8_4: {{roll 1d8}}
+  d8_5: {{roll 1d8}}
+  d8_6: {{roll 1d8}}
+  d8_7: {{roll 1d8}}
+  d8_8: {{roll 1d8}}
+
+[d6池] - 短剑/火球/偷袭加骰
+  d6_1: {{roll 1d6}}
+  d6_2: {{roll 1d6}}
+  d6_3: {{roll 1d6}}
+  d6_4: {{roll 1d6}}
+  d6_5: {{roll 1d6}}
+  d6_6: {{roll 1d6}}
+  d6_7: {{roll 1d6}}
+  d6_8: {{roll 1d6}}
+  d6_9: {{roll 1d6}}
+  d6_10: {{roll 1d6}}
+
+[d4池] - 匕首/辅助法术
+  d4_1: {{roll 1d4}}
+  d4_2: {{roll 1d4}}
+  d4_3: {{roll 1d4}}
+  d4_4: {{roll 1d4}}
+  d4_5: {{roll 1d4}}
+
+[多骰组合] - 常用伤害组合
+  2d6_A: {{roll 1d6}}+{{roll 1d6}}
+  2d6_B: {{roll 1d6}}+{{roll 1d6}}
+  2d6_C: {{roll 1d6}}+{{roll 1d6}}
+  2d6_D: {{roll 1d6}}+{{roll 1d6}}
+  3d6_A: {{roll 1d6}}+{{roll 1d6}}+{{roll 1d6}}
+  3d6_B: {{roll 1d6}}+{{roll 1d6}}+{{roll 1d6}}
+  3d6_C: {{roll 1d6}}+{{roll 1d6}}+{{roll 1d6}}
+  2d8_A: {{roll 1d8}}+{{roll 1d8}}
+  2d8_B: {{roll 1d8}}+{{roll 1d8}}
+  2d8_C: {{roll 1d8}}+{{roll 1d8}}
+  2d10_A: {{roll 1d10}}+{{roll 1d10}}
+  2d10_B: {{roll 1d10}}+{{roll 1d10}}
+

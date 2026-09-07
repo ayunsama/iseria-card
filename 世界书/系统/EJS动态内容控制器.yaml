@@ -1,0 +1,56 @@
+<%
+// 获取 MVU 变量
+var statData = getvar('stat_data');
+
+if (statData && typeof statData === 'object') {
+    // 1. 紧张度动态剧情加载（紧张度位于 $flags.紧张度，由「紧张度托管脚本」自动结算，此处只读）
+    var tension = 35;
+    if (statData.$flags && statData.$flags.紧张度 && typeof statData.$flags.紧张度.当前值 === 'number') {
+        tension = statData.$flags.紧张度.当前值;
+    }
+
+    var tensionLevel = "";
+    if (tension <= 20) tensionLevel = "平静期";
+    else if (tension <= 40) tensionLevel = "暗流期";
+    else if (tension <= 60) tensionLevel = "动荡期";
+    else if (tension <= 80) tensionLevel = "危机期";
+    else tensionLevel = "决战期";
+
+    // ── 玩家动态切片：让动态剧情随玩家动态发展而变化 ──
+    var world = statData.世界 || {};
+    var 主角 = statData.主角 || {};
+    var 当前地点 = world.当前地点 || world.当前位置 || '未知之地';
+    var 上次触发 = (statData.$flags && statData.$flags.紧张度 && statData.$flags.紧张度.上次触发事件) || '无近期大事件';
+    var 世界概况 = (world.世界见闻 && world.世界见闻.世界概况) || '';
+
+    // 进行中的任务
+    var 任务 = 主角.任务 || {};
+    var 进行中任务 = [];
+    for (var tname in 任务) {
+        var t = 任务[tname];
+        if (t && t.状态 === '进行中') 进行中任务.push(tname + (t.内容 ? '：' + t.内容 : ''));
+    }
+
+    // 未过期且高重要性的近期新闻（最多取 3 条）
+    var 新闻 = (world.世界见闻 && world.世界见闻.动态新闻) || {};
+    var 重要新闻 = [];
+    for (var ntitle in 新闻) {
+        var n = 新闻[ntitle];
+        if (n && n.是否过期 !== '是' && (n.重要性 === '极高' || n.重要性 === '高')) {
+            重要新闻.push('「' + ntitle + '」' + (n.内容 || '') + (n.相关地点 ? '(' + n.相关地点 + ')' : ''));
+        }
+    }
+    if (重要新闻.length > 3) 重要新闻 = 重要新闻.slice(0, 3);
+%>
+<%- await getwi("动态剧情·" + tensionLevel).catch(() => '') %>
+
+【当前世界动态切片】(以下为玩家当下处境与近期世界动态，动态剧情必须与此呼应、随玩家发展自然演进，勿输出与已发生事实矛盾的描述)
+- 玩家当前所在地：<%= 当前地点 %>
+- 世界紧张度：<%= tension %>/100（<%= tensionLevel %>），上次大事件：<%= 上次触发 %>
+<% if (世界概况) { %>- 世界概况：<%= 世界概况 %><% } %>
+<% if (进行中任务.length) { %>- 进行中的任务：<%= 进行中任务.join('；') %><% } %>
+<% if (重要新闻.length) { %>- 近期重要动态：<%= 重要新闻.join('；') %><% } %>
+- 生成要求：将上方「动态剧情·<%= tensionLevel %>」的世界态势，转化为玩家此刻身处 <%= 当前地点 %> 时能切身感知的具体景象与事件；与玩家进行中的任务、近期动态衔接；若玩家已改变局势，动态剧情须反映这些变化，而非照搬静态模板。
+<%
+}
+%>

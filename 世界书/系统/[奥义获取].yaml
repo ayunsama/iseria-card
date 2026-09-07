@@ -1,0 +1,92 @@
+<%
+(function () {
+
+// ============================================================
+//  伊瑟利亚 · 奥义觉醒检测（史诗级 · 自动授予）
+//  ★ 作用：
+//    1. 自动检测 主角/全部同伴 是否抵达史诗级（总等级 ≥ 13）
+//    2. 等级达标且【尚无 奥义】→ 输出奥义觉醒指令，要求 AI 生成奥义
+//       奥义 = 史诗级存在自悟的大招（远超普通技能的底牌，专属且绝对）
+//       生成依据 = 角色自身的职业 + 能力特色
+//    3. 已有奥义 → 不重复输出（每角色通常仅 1 条）
+//  ★ 部署：作为常驻世界书条目（建议 constant=true，或挂关键词：奥义/史诗级/觉醒）
+//  ★ 与「状态变量输出」配合：奥义数据 AI 可见可写，写入容器
+//     主角: stat_data.主角.资产与能力.奥义
+//     同伴: stat_data.同伴[名字].奥义（同伴为顶层扁平字段）
+// ============================================================
+
+// ---- 读取变量 ----
+const _W = getvar('stat_data.世界', { defaults: {} });
+const _主角 = getvar('stat_data.主角', { defaults: {} });
+const _同伴 = getvar('stat_data.同伴', { defaults: {} });
+
+// 史诗级门槛：总等级 ≥ 13（对齐 升级代码 RANK_LEVELS：13-16 史诗）
+const _EPIC_LV = 13;
+// 奥义容器存在性判断（兼容 缺字段 / 空对象 / 空字符串）
+function _empty(rec) { return !rec || typeof rec !== 'object' || Object.keys(rec).length === 0; }
+// 读取总等级
+function _lvl(actor) { return _.get(actor, '基础状态.总等级', 0) || 0; }
+// 读取职业信息摘要（奥义生成依据：职业）
+function _jobs(actor) {
+  const j = _.get(actor, '基础状态.职业信息', {}) || {};
+  return Object.keys(j).length ? Object.entries(j).map(([n, d]) => `${n}(Lv.${d?.等级 ?? 1})`).join('、') : '无职业';
+}
+// 读取基础属性中最高属性（奥义生成依据：能力倾向）
+function _topAttr(actor) {
+  const a = actor?.基础属性 || {};
+  const list = [['力量', a.力量], ['敏捷', a.敏捷], ['体质', a.体质], ['智力', a.智力], ['感知', a.感知], ['魅力', a.魅力]];
+  list.sort((x, y) => (y[1] || 0) - (x[1] || 0));
+  return list[0][1] ? `${list[0][0]}${list[0][1]}` : '平均';
+}
+// 单角色奥义检查
+function _check(name, actor, pathPrefix, ultPath) {
+  if (!actor || typeof actor !== 'object') return '';
+  const lv = _lvl(actor);
+  if (lv < _EPIC_LV) return '';
+  const has = !_empty(_.get(actor, ultPath, {}));
+  if (has) return '';
+  const ultPatch = ultPath.replace(/\./g, '/');  // lodash 用点路径，JSONPatch 用斜杠路径
+  const job = _jobs(actor);
+  const top = _topAttr(actor);
+  return `<奥义觉醒 目标="${name}" 路径="${pathPrefix}.${ultPath}" 等级="${lv}" 职业="${job}" 能力倾向="${top}">\n` +
+    `  该角色已抵达史诗级（总等级 Lv.${lv}），但尚未领悟任何奥义。请为其生成【奥义】并写入变量。\n` +
+    `  生成要求：\n` +
+    `    - 本质：奥义 = 史诗级存在自悟的大招（远超普通技能的底牌），专属且绝对，不遵循常规技能/魔法/神术框架。\n` +
+    `    - 依据：基于该角色的职业（${job}）与能力特色（六维倾向：${top}）自悟而来。\n` +
+    `    - 消耗：消耗SP、消耗MP 的数值由你按奥义强度自行设定（通常较大，如数十点）；若该角色无魔力回路（MP 上限为 0），可将 MP 部分折算进 SP 或改为 HP/体力代价。\n` +
+    `    - 命名：奥义名与角色气质/职业呼应，如「煌星一斩」「苍炎绝唱」。\n` +
+    `    - 描述需含：发动条件、消耗、具体效果、持续时间或次数、代价（若有）。\n` +
+    `    - 严禁：与技能/魔法/神术/权能同质化、强度失控（参考同层史诗级强者的奥义强度）、重复生成已存在奥义。\n` +
+    `  写入方式（MVU JSONPatch）：\n` +
+    `    { "op": "insert", "path": "${pathPrefix}/${ultPatch}/奥义名", "value": { "描述": "...", "消耗SP": 数值, "消耗MP": 数值 } }\n` +
+    `  同时在本轮回复正文中，用以下标签输出奥义详情（前端会渲染）：\n` +
+    `<奥义>\n` +
+    `  奥义名: XXX\n` +
+    `  持有者: ${name}\n` +
+    `  来源职业: ${job}\n` +
+    `  消耗SP: 数值\n` +
+    `  消耗MP: 数值\n` +
+    `  描述: ...\n` +
+    `  发动: 条件/消耗\n` +
+    `  代价: ...\n` +
+    `</奥义>\n` +
+    `</奥义觉醒>\n`;
+}
+%>
+<奥义觉醒检测>
+<% const _out = []; %>
+<%
+const _pOut = _check('主角', _主角, '主角', '资产与能力.奥义');
+if (_pOut) _out.push(_pOut);
+for (const [_cn, _cp] of Object.entries(_同伴)) {
+  const _cOut = _check(_cn, _cp, `同伴.${_cn}`, '奥义');
+  if (_cOut) _out.push(_cOut);
+}
+if (_out.length === 0) {
+  print('  当前无角色抵达史诗级或奥义状态正常，无需觉醒。\n');
+} else {
+  for (const _o of _out) print(_o);
+}
+})();
+%>
+</奥义觉醒检测>
