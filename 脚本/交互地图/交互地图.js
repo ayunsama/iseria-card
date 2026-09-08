@@ -40,12 +40,14 @@
 #isx-overlay *{margin:0; padding:0;}
 #isx-app{display:flex; flex-direction:column; height:100%; padding:10px 12px; gap:8px;}
 #isx-topbar{
-  display:flex; align-items:center; gap:14px; padding:8px 16px;
+  display:flex; align-items:center; gap:14px; padding:8px 16px; cursor:grab;
   background:linear-gradient(180deg,#f7f0de,#ecdfc0);
   border:2px solid var(--isx-line); border-radius:4px;
   box-shadow:0 2px 0 #cbb487, inset 0 0 18px rgba(138,111,69,.12);
   position:relative; flex:0 0 auto;
 }
+#isx-topbar:active{cursor:grabbing;}
+#isx-grip{cursor:grab; color:var(--isx-ink2); font-size:15px; padding:0 2px; letter-spacing:2px;}
 #isx-topbar::before,#isx-topbar::after{content:"❖"; color:var(--isx-gold); font-size:12px;}
 #isx-title{font-size:20px; font-weight:700; letter-spacing:3px; color:var(--isx-ink);}
 #isx-title small{font-size:12px; letter-spacing:2px; color:var(--isx-ink2); margin-left:8px;}
@@ -191,6 +193,7 @@
     const HTML = `
 <div id="isx-app">
   <div id="isx-topbar">
+    <span id="isx-grip" title="按住拖动窗口">⠿</span>
     <div id="isx-title">伊瑟利亚寰宇图 <small>AETHERIA ATLAS</small></div>
     <div id="isx-breadcrumb"><span class="cur" id="isx-bcWorld">世界大地图</span></div>
     <div id="isx-legend"></div>
@@ -576,7 +579,7 @@ function backToWorld(){
   $('#isx-regionInfo').classList.remove('show'); closeDlg(); hideTip();
 }
 $('#isx-backBtn').addEventListener('click',backToWorld);
-$('#isx-bcWorld').addEventListener('click',backToWorld);
+$('#isx-bcWorld').addEventListener('click',()=>{ if (winClickBlocked()) return; backToWorld(); });
 
 /* ---- tooltip ---- */
 function showTip(e,p,belong){
@@ -607,12 +610,13 @@ stageWrap.addEventListener('click',e=>{ if(e.target===stageWrap||e.target.id==='
 function renderLegend(){
   const lg=$('#isx-legend'); lg.innerHTML='';
   const all=pdoc.createElement('div'); all.className='lg all'; all.textContent='全部';
-  all.addEventListener('click',()=>{activeTypes=new Set(Object.keys(TYPE)); syncLegend(); applyFilter();});
+  all.addEventListener('click',()=>{ if (winClickBlocked()) return; activeTypes=new Set(Object.keys(TYPE)); syncLegend(); applyFilter();});
   lg.appendChild(all);
   Object.entries(TYPE).forEach(([k,v])=>{
     const d=pdoc.createElement('div'); d.className='lg'; d.dataset.k=k;
     d.innerHTML=`${iconSVG(k,15).replace('class="mk"','')}${v.name}`;
     d.addEventListener('click',()=>{
+      if (winClickBlocked()) return;
       if(activeTypes.has(k)) activeTypes.delete(k); else activeTypes.add(k);
       syncLegend(); applyFilter();
     });
@@ -688,32 +692,40 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     pdoc.addEventListener('mousemove', e => { if (_dragging) moveDrag(e.clientX, e.clientY); });
     pdoc.addEventListener('mouseup', () => { _dragging = false; });
 
-    // ===== 悬浮窗整体拖动：按住顶栏空白处拖动窗口位置 =====
+    // ===== 悬浮窗整体拖动：按住顶栏任意处拖动窗口（含筛选标签上方；拖动后 400ms 内抑制其点击）=====
     const topbar = ov.querySelector('#isx-topbar');
-    let _winMoving = false, _wmx = 0, _wmy = 0;
+    let _winArmed = false, _winMoving = false, _wmx = 0, _wmy = 0, _winMovedAt = 0;
+    function winClickBlocked() { return Date.now() - _winMovedAt < 400; }
     topbar.addEventListener('mousedown', e => {
         if (e.button !== 0) return;
-        if (e.target.closest('#isx-legend, #isx-closebtn, #isx-backBtn, .crumb, button, select, input')) return;
-        const r = ov.getBoundingClientRect();
-        ov.style.left = r.left + 'px';
-        ov.style.top = r.top + 'px';
-        ov.style.transform = 'none';
-        ov.classList.add('dragging');
-        _winMoving = true; _wmx = e.clientX; _wmy = e.clientY;
-        e.preventDefault();
+        if (e.target.closest('#isx-closebtn, #isx-backBtn, button, select, input')) return;
+        _winArmed = true; _winMoving = false;
+        _wmx = e.clientX; _wmy = e.clientY;
     });
     pdoc.addEventListener('mousemove', e => {
-        if (!_winMoving) return;
+        if (!_winArmed) return;
+        const dx = e.clientX - _wmx, dy = e.clientY - _wmy;
+        if (!_winMoving) {
+            if (Math.abs(dx) + Math.abs(dy) < 6) return; // 未超过阈值视为点击
+            _winMoving = true;
+            const r0 = ov.getBoundingClientRect();
+            ov.style.left = r0.left + 'px';
+            ov.style.top = r0.top + 'px';
+            ov.style.transform = 'none';
+            ov.classList.add('dragging');
+        }
         const r = ov.getBoundingClientRect();
         const vw = pdoc.documentElement.clientWidth, vh = pdoc.documentElement.clientHeight;
-        const nx = Math.min(vw - 180, Math.max(180 - r.width, r.left + (e.clientX - _wmx)));
-        const ny = Math.min(vh - 50, Math.max(0, r.top + (e.clientY - _wmy)));
+        const nx = Math.min(vw - 180, Math.max(180 - r.width, r.left + dx));
+        const ny = Math.min(vh - 50, Math.max(0, r.top + dy));
         ov.style.left = nx + 'px';
         ov.style.top = ny + 'px';
         _wmx = e.clientX; _wmy = e.clientY;
+        e.preventDefault();
     });
     pdoc.addEventListener('mouseup', () => {
-        if (_winMoving) { _winMoving = false; ov.classList.remove('dragging'); }
+        if (_winArmed && _winMoving) _winMovedAt = Date.now();
+        _winArmed = false; _winMoving = false;
     });
 
     // 触摸拖拽
