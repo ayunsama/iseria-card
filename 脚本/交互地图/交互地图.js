@@ -666,7 +666,20 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
         if (show) requestAnimationFrame(() => fitFrame());
     }
     // ===== 小地图按钮拖动：按住拖走，原地单击仍是开关地图；位置记忆 =====
+    // 拖动路径可能经过楼层内容 iframe（iframe 会吞掉 mousemove），故拖动期间垫一层全屏透明遮罩接管事件
     let _fabDrag = false, _fabMoved = false, _fabX = 0, _fabY = 0, _fabOX = 0, _fabOY = 0, _fabMovedAt = 0;
+    let _fabShim = null;
+    function fabShimOn() {
+        if (_fabShim) return;
+        _fabShim = pdoc.createElement('div');
+        _fabShim.id = 'isx-fab-shim';
+        _fabShim.style.cssText = 'position:fixed;inset:0;z-index:99990;cursor:grabbing;background:transparent;';
+        pdoc.body.appendChild(_fabShim);
+    }
+    function fabShimOff() {
+        if (_fabShim && _fabShim.parentNode) _fabShim.parentNode.removeChild(_fabShim);
+        _fabShim = null;
+    }
     fab.addEventListener('mousedown', e => {
         if (e.button !== 0) return;
         _fabDrag = true; _fabMoved = false;
@@ -678,23 +691,31 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     pdoc.addEventListener('mousemove', e => {
         if (!_fabDrag) return;
         if (!_fabMoved && Math.abs(e.clientX - _fabX) + Math.abs(e.clientY - _fabY) < 5) return;
-        _fabMoved = true;
+        if (!_fabMoved) { _fabMoved = true; fabShimOn(); }
         fab.classList.add('dragging');
         fab.style.left = (e.clientX - _fabOX) + 'px';
         fab.style.top = (e.clientY - _fabOY) + 'px';
         fab.style.right = 'auto'; fab.style.bottom = 'auto';
         _fabX = e.clientX; _fabY = e.clientY;
     });
-    pdoc.addEventListener('mouseup', () => {
-        if (_fabDrag && _fabMoved) {
+    function fabDragEnd() {
+        if (!_fabDrag) return;
+        fabShimOff();
+        fab.classList.remove('dragging');
+        if (_fabMoved) {
             _fabMovedAt = Date.now();
             try {
                 const r = fab.getBoundingClientRect();
-                localStorage.setItem('iseria_map_fab_pos', JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) }));
+                const fl = Math.min(pdoc.documentElement.clientWidth - 46, Math.max(0, r.left));
+                const ft = Math.min(pdoc.documentElement.clientHeight - 46, Math.max(0, r.top));
+                fab.style.left = fl + 'px';
+                fab.style.top = ft + 'px';
+                localStorage.setItem('iseria_map_fab_pos', JSON.stringify({ left: Math.round(fl), top: Math.round(ft) }));
             } catch (e) {}
         }
         _fabDrag = false;
-    });
+    }
+    pdoc.addEventListener('mouseup', fabDragEnd);
     fab.addEventListener('click', () => {
         if (Date.now() - _fabMovedAt < 400) return; // 拖动结束不触发开关
         toggleMap();
