@@ -451,35 +451,56 @@ $(() => {
   // ---- 根容器补全与下线功能数据清理迁移 ----
   // initvar 只在新聊天生效；旧聊天的 stat_data 可能缺某些根容器（如 主要NPC），
   // 缺失时 MVU 对其下路径 insert/assign 会报「父级不可扩展」。此处补齐缺失容器，
-  // 并清理已下线功能（领地建设）的残留数据。仅在加载与切换聊天时执行，避开变量更新事件的写入竞争。
+  // 并清理已下线功能（领地建设）的残留数据。
+  // ★ MVU 的实时 stat_data 存在聊天级变量中（AI 变量更新的实际作用对象），
+  //   楼层级只是快照——两层都必须处理，且聊天级走 Mvu 正规读写（同步其内部缓存）。
+  // 仅在加载与切换聊天时执行，避开变量更新事件的写入竞争。
   const ROOT_CONTAINERS = ['主要NPC', '同伴', '契约兽', '召唤物', '敌人', '$flags', '$avatarMap'];
   const REMOVED_ROOT_KEYS = ['领地'];
   const REMOVED_FLAG_KEYS = ['领地建设'];
+  function cleanStatData(stat) {
+    if (!isPlainObject(stat)) return false;
+    let changed = false;
+    for (const key of ROOT_CONTAINERS) {
+      if (stat[key] === undefined) { stat[key] = {}; changed = true; }
+    }
+    for (const key of REMOVED_ROOT_KEYS) {
+      if (stat[key] !== undefined) { delete stat[key]; changed = true; }
+    }
+    if (isPlainObject(stat.$flags)) {
+      for (const key of REMOVED_FLAG_KEYS) {
+        if (stat.$flags[key] !== undefined) { delete stat.$flags[key]; changed = true; }
+      }
+    }
+    return changed;
+  }
   function migrateStatData() {
     try {
-      const vars = getVariables({ type: 'message', message_id: 'latest' });
-      const stat = vars?.stat_data;
-      if (!isPlainObject(stat)) return;
-      let changed = false;
-      for (const key of ROOT_CONTAINERS) {
-        if (stat[key] === undefined) { stat[key] = {}; changed = true; }
-      }
-      for (const key of REMOVED_ROOT_KEYS) {
-        if (stat[key] !== undefined) { delete stat[key]; changed = true; }
-      }
-      if (isPlainObject(stat.$flags)) {
-        for (const key of REMOVED_FLAG_KEYS) {
-          if (stat.$flags[key] !== undefined) { delete stat.$flags[key]; changed = true; }
+      // 1) 聊天级：MVU 实时状态（AI 变量更新的实际对象）
+      if (typeof Mvu !== 'undefined' && typeof Mvu.getMvuData === 'function') {
+        const mvuData = Mvu.getMvuData({ type: 'chat' });
+        if (cleanStatData(mvuData?.stat_data)) {
+          Mvu.replaceMvuData(mvuData, { type: 'chat' });
+          console.info('[变量结构] 聊天级 stat_data 根容器补全/下线数据清理完成');
+        }
+      } else {
+        const chatVars = getVariables({ type: 'chat' });
+        if (cleanStatData(chatVars?.stat_data)) {
+          replaceVariables(chatVars, { type: 'chat' });
+          console.info('[变量结构] 聊天级 stat_data 清理完成（无 Mvu 接口，走变量表）');
         }
       }
-      if (changed) {
+      // 2) 楼层级：最新楼层快照
+      const vars = getVariables({ type: 'message', message_id: 'latest' });
+      if (cleanStatData(vars?.stat_data)) {
         replaceVariables(vars, { type: 'message', message_id: 'latest' });
-        console.info('[变量结构] stat_data 根容器补全/下线数据清理完成');
+        console.info('[变量结构] 楼层级 stat_data 清理完成');
       }
     } catch (e) {
       console.warn('[变量结构] 根容器迁移失败:', e);
     }
   }
   migrateStatData();
-  eventOn(tavern_events.CHAT_CHANGED, migrateStatData);
+  // 切换聊天时延迟执行：等 MVU 完成聊天变量装载，避免被其内部缓存回写覆盖
+  eventOn(tavern_events.CHAT_CHANGED, () => setTimeout(migrateStatData, 1500));
 });
