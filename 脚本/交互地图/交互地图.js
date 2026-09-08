@@ -27,11 +27,15 @@
 #isx-overlay{
   --isx-parch:#f4ebd8; --isx-parch2:#ece0c4; --isx-ink:#3a2c1a; --isx-ink2:#6b5638;
   --isx-gold:#b8892a; --isx-gold-lt:#d8b766; --isx-line:#8a6f45; --isx-shadow:rgba(58,44,26,.28);
-  position:fixed; inset:0; z-index:99990; display:none; flex-direction:column; padding:10px 12px; gap:8px;
+  position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(1180px,96vw); height:min(860px,92vh);
+  z-index:99990; display:none; flex-direction:column; padding:10px 12px; gap:8px;
+  border-radius:10px; box-shadow:0 24px 80px rgba(20,12,4,.55), 0 0 0 1px rgba(58,44,26,.4);
   font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi","Cinzel",serif; color:var(--isx-ink);
   background:radial-gradient(circle at 20% 10%, #efe4cb 0%, #e4d6b4 60%, #d8c79e 100%);
   overflow:hidden; user-select:none;
 }
+#isx-overlay.dragging{ transform:none; }
 #isx-overlay, #isx-overlay *{box-sizing:border-box;}
 #isx-overlay *{margin:0; padding:0;}
 #isx-app{display:flex; flex-direction:column; height:100%; padding:10px 12px; gap:8px;}
@@ -683,6 +687,34 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     });
     pdoc.addEventListener('mousemove', e => { if (_dragging) moveDrag(e.clientX, e.clientY); });
     pdoc.addEventListener('mouseup', () => { _dragging = false; });
+
+    // ===== 悬浮窗整体拖动：按住顶栏空白处拖动窗口位置 =====
+    const topbar = ov.querySelector('#isx-topbar');
+    let _winMoving = false, _wmx = 0, _wmy = 0;
+    topbar.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        if (e.target.closest('#isx-legend, #isx-closebtn, #isx-backBtn, .crumb, button, select, input')) return;
+        const r = ov.getBoundingClientRect();
+        ov.style.left = r.left + 'px';
+        ov.style.top = r.top + 'px';
+        ov.style.transform = 'none';
+        ov.classList.add('dragging');
+        _winMoving = true; _wmx = e.clientX; _wmy = e.clientY;
+        e.preventDefault();
+    });
+    pdoc.addEventListener('mousemove', e => {
+        if (!_winMoving) return;
+        const r = ov.getBoundingClientRect();
+        const vw = pdoc.documentElement.clientWidth, vh = pdoc.documentElement.clientHeight;
+        const nx = Math.min(vw - 180, Math.max(180 - r.width, r.left + (e.clientX - _wmx)));
+        const ny = Math.min(vh - 50, Math.max(0, r.top + (e.clientY - _wmy)));
+        ov.style.left = nx + 'px';
+        ov.style.top = ny + 'px';
+        _wmx = e.clientX; _wmy = e.clientY;
+    });
+    pdoc.addEventListener('mouseup', () => {
+        if (_winMoving) { _winMoving = false; ov.classList.remove('dragging'); }
+    });
 
     // 触摸拖拽
     stageWrap.addEventListener('touchstart', e => {
