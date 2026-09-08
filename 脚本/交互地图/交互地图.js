@@ -650,80 +650,63 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
         if (e.key === 'Escape' && ov.style.display !== 'none' && !$('#isx-dlg').classList.contains('show')) toggleMap(false);
     });
 
-    let _z = 1, _x = 0, _y = 0, _drag = null;
+        // ===== 简化手势（mousedown/touchstart 双通道，无 Pointer Events）=====
+        // ===== 简化手势（mousedown/touchstart 双通道，无 Pointer Events）=====
+    let _z = 1, _x = 0, _y = 0;
+    let _dragging = false, _lx = 0, _ly = 0;
     function applyT() {
-        ov.querySelectorAll('.mapframe').forEach(f => { f.style.transform = 'translate(' + _x + 'px,' + _y + 'px) scale(' + _z + ')'; });
+        ov.querySelectorAll('.mapframe').forEach(f => {
+            f.style.transform = 'translate(' + _x + 'px,' + _y + 'px) scale(' + _z + ')';
+        });
     }
     function resetView() { _z = 1; _x = 0; _y = 0; applyT(); }
-    function zoomAt(cx, cy, factor) {
-        const old = _z;
-        _z = Math.min(8, Math.max(0.5, _z * factor));
-        const r = stageWrap.getBoundingClientRect();
-        const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
-        _x = px - (px - _x) * (_z / old);
-        _y = py - (py - _y) * (_z / old);
-        clampPan();
-        applyT();
-    }
+    function setZoom(z) { _z = Math.min(8, Math.max(0.5, z)); clampPan(); applyT(); }
     function clampPan() {
-        // 防止地图被拖到完全看不见
         const r = stageWrap.getBoundingClientRect();
-        const fw = r.width * _z, fh = r.height * _z;
-        const maxX = Math.max(0, (fw - r.width) / 2 + 50);
-        const maxY = Math.max(0, (fh - r.height) / 2 + 50);
-        _x = Math.min(maxX, Math.max(-maxX, _x));
-        _y = Math.min(maxY, Math.max(-maxY, _y));
+        const mx = Math.max(20, r.width * _z / 2), my = Math.max(20, r.height * _z / 2);
+        _x = Math.min(mx, Math.max(-mx, _x));
+        _y = Math.min(my, Math.max(-my, _y));
     }
+    function startDrag(x, y) { _dragging = true; _lx = x; _ly = y; }
+    function moveDrag(x, y) {
+        if (!_dragging) return;
+        _x += x - _lx; _y += y - _ly;
+        _lx = x; _ly = y;
+        clampPan(); applyT();
+    }
+
+    // 鼠标拖拽
+    stageWrap.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        startDrag(e.clientX, e.clientY);
+    });
+    pdoc.addEventListener('mousemove', e => { if (_dragging) moveDrag(e.clientX, e.clientY); });
+    pdoc.addEventListener('mouseup', () => { _dragging = false; });
+
+    // 触摸拖拽
+    stageWrap.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }
+    }, { passive: true });
+    pdoc.addEventListener('touchmove', e => {
+        if (!_dragging || e.touches.length !== 1) return;
+        e.preventDefault();
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    pdoc.addEventListener('touchend', () => { _dragging = false; });
+
+    // 滚轮缩放
     stageWrap.addEventListener('wheel', e => {
         e.preventDefault();
-        zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 1 / 1.15);
+        setZoom(_z * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
     }, { passive: false });
-    // ===== Pointer 统一手势：鼠标拖拽 / 手机单指拖拽 / 双指捏合缩放 =====
-    const _ptrs = new Map();
-    let _pinch = null;
-    stageWrap.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        try { stageWrap.setPointerCapture(e.pointerId); } catch(_) {}
-        _ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (_ptrs.size === 1) { _drag = { x: e.clientX, y: e.clientY, px: _x, py: _y, moved: false }; _pinch = null; }
-        else if (_ptrs.size === 2) {
-            const pts = [..._ptrs.values()];
-            _pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) };
-            _drag = null;
-        }
-    });
-    stageWrap.addEventListener('pointermove', e => {
-        if (!_ptrs.has(e.pointerId)) return;
-        e.preventDefault();
-        _ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (_ptrs.size === 2 && _pinch) {
-            const pts = [..._ptrs.values()];
-            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-            if (_pinch.dist > 0) zoomAt((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, dist / _pinch.dist);
-            _pinch.dist = dist;
-        } else if (_drag) {
-            const dx = e.clientX - _drag.x, dy = e.clientY - _drag.y;
-            if (Math.abs(dx) + Math.abs(dy) > 5) _drag.moved = true;
-            if (_drag.moved) { _x = _drag.px + dx; _y = _drag.py + dy; clampPan(); applyT(); }
-        }
-    });
-    function ptrUp(e) {
-        _ptrs.delete(e.pointerId);
-        if (_ptrs.size < 2) _pinch = null;
-        setTimeout(() => { _drag = null; }, 0);
-    }
-    stageWrap.addEventListener('pointerup', ptrUp);
-    stageWrap.addEventListener('pointercancel', ptrUp);
-    stageWrap.addEventListener('click', e => {
-        if (_drag && _drag.moved) { e.stopPropagation(); e.preventDefault(); }
-    }, true);
-    $('#isx-zin').addEventListener('click', () => { const r = stageWrap.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.25); });
-    $('#isx-zout').addEventListener('click', () => { const r = stageWrap.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.25); });
+
+    // 缩放按钮
+    $('#isx-zin').addEventListener('click', () => setZoom(_z * 1.3));
+    $('#isx-zout').addEventListener('click', () => setZoom(_z / 1.3));
     $('#isx-zreset').addEventListener('click', resetView);
     $('#isx-backBtn').addEventListener('click', resetView);
     $('#isx-bcWorld').addEventListener('click', resetView);
-    $('#isx-hotBoxes').addEventListener('click', resetView);
 
     new ResizeObserver(() => fitFrame()).observe(stageWrap);
     if (window.toastr) toastr.info('🗺 伊瑟利亚交互地图已加载：点击右下角按钮打开');
