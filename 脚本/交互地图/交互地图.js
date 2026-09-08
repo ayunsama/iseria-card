@@ -169,7 +169,7 @@
   background:rgba(247,240,222,.7); padding:1px 10px; border-radius:10px; z-index:15; letter-spacing:1px;}
 #isx-fab{
   position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:99991; width:46px; height:46px;
-  display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:22px;
+  display:flex; align-items:center; justify-content:center; cursor:grab; font-size:22px;
   background:linear-gradient(180deg,#f7f0de,#d8c79e); color:#5e4420;
   border:2px solid var(--isx-gold); border-radius:50%;
   box-shadow:0 3px 10px rgba(0,0,0,.4), inset 0 0 10px rgba(184,137,42,.35);
@@ -179,6 +179,7 @@
   #isx-fab{ right:12px; bottom:calc(88px + env(safe-area-inset-bottom, 0px)); width:40px; height:40px; font-size:19px; }
 }
 #isx-fab:hover{transform:scale(1.1);}
+#isx-fab.dragging, #isx-fab.dragging:hover{ transform:none; transition:none; cursor:grabbing; }
 #isx-zoomctl{
   position:absolute; right:14px; bottom:14px; z-index:30; display:flex; flex-direction:column; gap:4px;
 }
@@ -250,8 +251,20 @@
     const fab = pdoc.createElement('div');
     fab.id = 'isx-fab';
     fab.textContent = '🗺';
-    fab.title = '伊瑟利亚寰宇图';
+    fab.title = '伊瑟利亚寰宇图（可拖动）';
     pdoc.body.appendChild(fab);
+    // 恢复上次拖放的位置
+    try {
+        const savedFab = JSON.parse(localStorage.getItem('iseria_map_fab_pos') || 'null');
+        if (savedFab && typeof savedFab.left === 'number') {
+            const fl = Math.min(pdoc.documentElement.clientWidth - 46, Math.max(0, savedFab.left));
+            const ft = Math.min(pdoc.documentElement.clientHeight - 46, Math.max(0, savedFab.top));
+            fab.style.left = fl + 'px';
+            fab.style.top = ft + 'px';
+            fab.style.right = 'auto';
+            fab.style.bottom = 'auto';
+        }
+    } catch (e) {}
 
     const ov = pdoc.createElement('div');
     ov.id = 'isx-overlay';
@@ -652,7 +665,40 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
         ov.style.display = show ? 'flex' : 'none';
         if (show) requestAnimationFrame(() => fitFrame());
     }
-    fab.addEventListener('click', () => toggleMap());
+    // ===== 小地图按钮拖动：按住拖走，原地单击仍是开关地图；位置记忆 =====
+    let _fabDrag = false, _fabMoved = false, _fabX = 0, _fabY = 0, _fabOX = 0, _fabOY = 0, _fabMovedAt = 0;
+    fab.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        _fabDrag = true; _fabMoved = false;
+        const r = fab.getBoundingClientRect();
+        _fabOX = e.clientX - r.left; _fabOY = e.clientY - r.top;
+        _fabX = e.clientX; _fabY = e.clientY;
+        e.preventDefault();
+    });
+    pdoc.addEventListener('mousemove', e => {
+        if (!_fabDrag) return;
+        if (!_fabMoved && Math.abs(e.clientX - _fabX) + Math.abs(e.clientY - _fabY) < 5) return;
+        _fabMoved = true;
+        fab.classList.add('dragging');
+        fab.style.left = (e.clientX - _fabOX) + 'px';
+        fab.style.top = (e.clientY - _fabOY) + 'px';
+        fab.style.right = 'auto'; fab.style.bottom = 'auto';
+        _fabX = e.clientX; _fabY = e.clientY;
+    });
+    pdoc.addEventListener('mouseup', () => {
+        if (_fabDrag && _fabMoved) {
+            _fabMovedAt = Date.now();
+            try {
+                const r = fab.getBoundingClientRect();
+                localStorage.setItem('iseria_map_fab_pos', JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) }));
+            } catch (e) {}
+        }
+        _fabDrag = false;
+    });
+    fab.addEventListener('click', () => {
+        if (Date.now() - _fabMovedAt < 400) return; // 拖动结束不触发开关
+        toggleMap();
+    });
     $('#isx-closebtn').addEventListener('click', () => toggleMap(false));
     pdoc.addEventListener('keydown', e => {
         if (e.key === 'Escape' && ov.style.display !== 'none' && !$('#isx-dlg').classList.contains('show')) toggleMap(false);
