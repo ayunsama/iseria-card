@@ -7,9 +7,9 @@
 // ▸ 事件池：下方 EVENTS 数组，用户可自行添加/修改事件条目
 //   每条格式：{ 名称, 最低等级, 最高等级, 限定地点(空=任意), 概率(0-100), 描述 }
 // ═══════════════════════════════════════════════════════════════
-const _lvl = Number(_.get(stat_data, '主角.基础状态.总等级', 1)) || 1;
-const _loc = String(_.get(stat_data, '世界.当前位置', '') || '') + ' ' + String(_.get(stat_data, '世界.当前地点', '') || '');
-const _date = String(_.get(stat_data, '世界.日期', '') || '');
+const _lvl = Number(getvar('stat_data.主角.基础状态.总等级', { defaults: 1 })) || 1;
+const _loc = String(getvar('stat_data.世界.当前位置', { defaults: '' }) || '') + ' ' + String(getvar('stat_data.世界.当前地点', { defaults: '' }) || '');
+const _date = String(getvar('stat_data.世界.日期', { defaults: '' }) || '');
 
 // ══════════ 事件池（用户在此填入事件，格式见下方示例）══════════
 // 每条事件格式：
