@@ -245,8 +245,11 @@
   // ---- 成长表查表：兼容全角/半角/方括号变体（如 首页写入「战士(乌尔坎)」vs 表键「战士[乌尔坎]」） ----
   function lookupJobGrowth(jobName) {
     const base = normalizeJobName(jobName);
-    const g = 职业每级成长[base];
+    let g = 职业每级成长[base];
     if (g) return g;
+    // 神官变体（神官[神名]/神官(神名)，限强神到常神）：共享神官成长
+    const priest = base.match(/^神官[(\[{](.+?)[)\]}]$/) || String(jobName || '').match(/^神官[(\[{](.+?)[)\]}]$/);
+    if (priest) return 职业每级成长['神官'];
     const flat = String(jobName || '').replace(/[()（）\[\]【】]/g, '');
     for (const k in 职业每级成长) {
       if (k.replace(/[()（）\[\]【】]/g, '') === flat) return 职业每级成长[k];
@@ -611,6 +614,19 @@
     updateActorRank(curr, beast);
   }
 
+  // ---- 经验值获取硬闸：单次变量更新的经验增量不得超过一整级所需（防重大剧情节点动辄发放数千点；战斗等正当大额收益至多折为一级，不误伤） ----
+  function clampExpGain(actor, actorBefore, label) {
+    const exp = actor?.基础状态?.经验值;
+    if (!exp || typeof exp.当前 !== 'number') return;
+    const beforeCur = actorBefore?.基础状态?.经验值?.当前;
+    if (typeof beforeCur !== 'number' || exp.当前 <= beforeCur) return; // 无基线或非增益不拦
+    const lv = Math.max(1, safeParseInt(actorBefore?.基础状态?.总等级 ?? actor?.基础状态?.总等级, 1));
+    const cap = calcRequiredExp(lv);
+    if (exp.当前 - beforeCur <= cap) return;
+    console.warn(`[职业升级] 经验硬闸：${label} 单次经验增量 ${exp.当前 - beforeCur} 超过一整级所需 ${cap}，已截断（如需多级请分多次获取）`);
+    exp.当前 = beforeCur + cap;
+  }
+
   // ---- 主处理：挂在 VARIABLE_UPDATE_ENDED 上，原地改 stat_data ----
   function handleJobUpgrade(rawVariables, rawVariablesBefore) {
     if (isProcessing) { console.log('[职业升级] 防重入拦截'); return; }
@@ -623,6 +639,7 @@
 
       // 主角
       if (statData.主角) {
+        clampExpGain(statData.主角, statDataBefore?.主角, '主角');
         processActor(statData.主角, statDataBefore?.主角, '[主角]');
         autoLevelUpFromExp(statData.主角, '[主角]');
       }
@@ -630,6 +647,7 @@
       // 同伴（动态成员）
       if (statData.同伴 && typeof statData.同伴 === 'object') {
         for (const name in statData.同伴) {
+          clampExpGain(statData.同伴[name], statDataBefore?.同伴?.[name], `同伴:${name}`);
           processActor(statData.同伴[name], statDataBefore?.同伴?.[name], `[同伴:${name}]`);
           autoLevelUpFromExp(statData.同伴[name], `[同伴:${name}]`);
         }
@@ -638,6 +656,7 @@
       // 契约兽（独立路径 stat_data.契约兽.{名字}；兽类用种族-职业成长、无技能点）
       if (statData.契约兽 && typeof statData.契约兽 === 'object') {
         for (const name in statData.契约兽) {
+          clampExpGain(statData.契约兽[name], statDataBefore?.契约兽?.[name], `契约兽:${name}`);
           processActor(statData.契约兽[name], statDataBefore?.契约兽?.[name], `[契约兽:${name}]`, { beast: true });
           autoLevelUpFromExp(statData.契约兽[name], `[契约兽:${name}]`, { preserveRank: true });
         }
@@ -852,10 +871,11 @@
     }, { type: 'message', message_id: -1 });
   }
 
-  // 注册对外接口对象；供状态栏 window.升级脚本.应用分配/.执行融合 访问
+  // 注册对外接口对象；供状态栏 window.升级脚本.应用分配/.执行融合/.查职业成长 访问
   const 升级脚本接口 = {
     应用分配: (opts) => 补齐三维(opts?.target, opts?.jobs || {}, opts?.attr || {}),
-    执行融合: (opts) => 执行融合(opts || {})
+    执行融合: (opts) => 执行融合(opts || {}),
+    查职业成长: (jobName) => { const g = lookupJobGrowth(jobName); return g ? { HP: g.HP, MP: g.MP, SP: g.SP, sp: g.sp, mpKey: g.mpKey } : null; }
   };
   try { window.升级脚本 = 升级脚本接口; } catch (e) { /* ignore */ }
   try { if (typeof initializeGlobal === 'function') initializeGlobal('升级脚本', 升级脚本接口); } catch (e) { /* ignore */ }

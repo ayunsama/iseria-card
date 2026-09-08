@@ -351,96 +351,6 @@ const Schema = z.object({
     抗性: str(''),
     免疫: str('')
   }).prefault({})).prefault({}),
-  // 领地建设（AI 可见可写）—— stat_data.领地.{领地名称}
-  // 启用方式：首页「领地建设」开关控制（详见变量更新规则·领地章节）；默认空容器不占用上下文。
-  // 规模等级: 村庄→城镇→地区→国家（纯剧情推进升级，无数值门槛）。
-  // 变种: 同一规模下的不同形态（渔村/矿业镇/王国/帝国/城邦/宗教国……）。
-  // ★ 条目整体 passthrough：不同变种/不同规模可自由写入额外字段，zod 不会剥掉。
-  领地: z.record(z.string().describe('领地名称'), z.object({
-    规模等级: str('村庄').transform(v => ['村庄', '城镇', '地区', '国家'].includes(v) ? v : '村庄'),
-    变种: str(''),
-    人口: z.object({
-      总人口: safeNum(0),
-      构成: z.record(z.string().describe('种族/群体'), safeNum(0)).prefault({}),
-      劳动人口: safeNum(0),
-      满意度: clampNum(50, 0, 100),
-      增长趋势: str('平稳'),
-      描述: str('')
-    }).passthrough().prefault({}),
-    军队: z.object({
-      总兵力: safeNum(0),
-      军种构成: z.record(z.string().describe('兵种'), safeNum(0)).prefault({}),
-      装备水平: str(''),
-      士气: clampNum(50, 0, 100),
-      指挥官: str(''),
-      描述: str('')
-    }).passthrough().prefault({}),
-    科技水平: z.object({
-      等级: str(''),
-      领域: z.record(z.string().describe('领域'), str('')).prefault({}),
-      待研发: z.array(str('')).prefault([]),
-      描述: str('')
-    }).passthrough().prefault({}),
-    政治派系: z.object({
-      执政派系: str(''),
-      派系格局: z.record(z.string().describe('派系'), safeNum(0)).prefault({}),
-      民心: clampNum(50, 0, 100),
-      局势: str(''),
-      描述: str('')
-    }).passthrough().prefault({}),
-    资源: z.object({
-      物产: z.record(z.string().describe('物产'), str('')).prefault({}),
-      储备: z.record(z.string().describe('资源'), safeNum(0)).prefault({}),
-      特殊资源: str(''),
-      描述: str('')
-    }).passthrough().prefault({}),
-    外交: z.object({
-      关系: z.record(z.string().describe('势力/国家'), str('')).prefault({}),
-      盟约: z.record(z.string().describe('势力'), str('')).prefault({}),
-      敌对: z.record(z.string().describe('势力'), str('')).prefault({}),
-      贸易协定: z.record(z.string().describe('势力'), str('')).prefault({}),
-      描述: str('')
-    }).passthrough().prefault({}),
-    经济: z.object({
-      财政收入: safeNum(0),
-      财政支出: safeNum(0),
-      国库: safeNum(0),
-      产业: z.record(z.string().describe('产业'), str('')).prefault({}),
-      商业发展: str(''),
-      描述: str('')
-    }).passthrough().prefault({}),
-    // ── 建筑与科技（状态栏「领地」页交互写入；AI 可见可读，配合领地发展规则） ──
-    // 建筑：8 种族（人类/精灵/龙裔/矮人/兽人/海妖/蜥蜴种/翼民），每种族有原始~信息四时代的对应建筑；
-    //       建筑卡【建造】按钮写入 已建造 并注入上下文（时代 ≤ 科技.当前时代 才可建造）。
-    // 科技：四时代科技树（全种族通用），点击消耗 科技点 点亮；只有当前时代科技可点亮，
-    //       当前时代 6 项全点亮可晋升下一时代（状态栏「🎉 晋升」按钮）。
-    // 初始时代：领地创建时按剧情直接设定起步时代（科技.当前时代），不必从原始开始——
-    //   受封中世纪领主→封建；蒸汽城邦→工业化；未来都市→信息。设定方式：状态栏「🏛 初始时代」
-    //   按钮一键设定（之前时代自动标记为已晋升、建筑解锁），或 AI 直接 replace 科技.当前时代。
-    //   初始时代之前时代的科技视为已点亮、时代视为已晋升（无需再点）。
-    建筑: z.object({
-      种族: str('人类').transform(v => ['人类', '精灵', '龙裔', '矮人', '兽人', '海妖', '蜥蜴种', '翼民'].includes(v) ? v : '人类'),
-      已建造: z.record(z.string().describe('建筑名'), z.object({
-        等级: safeNum(1),
-        描述: str(''),
-        加成: 宽松效果条,
-        建造日期: str('')
-      }).prefault({})).prefault({}),
-      描述: str('')
-    }).passthrough().prefault({}),
-    科技: z.object({
-      // 初始时代：领地创建时的文明起点（历史记录，不随晋升变化；用于 AI 叙事参考）
-      初始时代: str('原始').transform(v => ['原始', '封建', '工业化', '信息'].includes(v) ? v : '原始'),
-      // 当前时代：建筑解锁依据（建筑时代 ≤ 当前时代 才可建造），晋升后更新
-      当前时代: str('原始').transform(v => ['原始', '封建', '工业化', '信息'].includes(v) ? v : '原始'),
-      时代进度: z.record(z.string().describe('时代'), z.object({
-        已点亮: z.record(z.string().describe('科技名'), z.boolean()).prefault({}),
-        已晋升: z.boolean().prefault(false)
-      }).prefault({})).prefault({}),
-      科技点: safeNum(0),
-      描述: str('')
-    }).passthrough().prefault({})
-  }).passthrough()).prefault({}),
   // ── 迷宫状态（AI 可见可写；迷宫数据由「迷宫条目」EJS 按 当前迷宫+当前层 自动渲染注入，
   //    AI 仅见当前层内容，未进入层对其不可见——防超游核心）──
   // 当前迷宫: 空串''=未进入/已离开；值=钢核地脉/沉钟回廊/圣辉陵窟/无光倒影井
@@ -506,7 +416,6 @@ const Schema = z.object({
     }).prefault({})).prefault([]),
     // 年龄成长累计已发放购点（1-18 岁共 20；$前缀：AI 不可见，状态栏托管；只认发放记录，不干扰升级所得属性点）
     年龄成长: safeNum(0),
-    领地建设: z.boolean().prefault(false),
     // 追踪记录全量开关（$前缀：AI 不可见；状态栏切换。true=状态变量输出全量流水，false=仅最近 5 条省 token）
     追踪记录全量: z.boolean().prefault(false),
     // 死亡旗标（$前缀：AI 上下文不可见但可按条目指令写入；确认死亡时由 AI 置位，是死亡/回溯结算条目的唯一展开闸门，流程落定后复位。唯一允许 AI 写入的 $ 字段，见[死亡与回溯规则]）
@@ -530,7 +439,7 @@ const Schema = z.object({
     grantedSp: safeNum(-1),
     // 自创职业成长风格（武技/魔法/神术/混合）：状态栏弹窗选择后写入，升级脚本据此成长
     风格: str('')
-  }).prefault({})).prefault({})).prefault({})),
+  }).prefault({})).prefault({})).prefault({}),
   // 创建页传奇装备文本（$前缀：开局创建器 saveLegendaryGear 写入。现已在 submitCC 结构化写入 物品栏(品阶:传说)，
   // 此键仅作兼容保留；必须显式声明，否则嵌套 strip 会在 AI 变量更新时剥掉）
   $legendaryGear: z.string().prefault('')
@@ -538,4 +447,39 @@ const Schema = z.object({
 // 注册 Schema（框架会正确挂到 stat_data 下）
 $(() => {
   registerMvuSchema(Schema);
+
+  // ---- 根容器补全与下线功能数据清理迁移 ----
+  // initvar 只在新聊天生效；旧聊天的 stat_data 可能缺某些根容器（如 主要NPC），
+  // 缺失时 MVU 对其下路径 insert/assign 会报「父级不可扩展」。此处补齐缺失容器，
+  // 并清理已下线功能（领地建设）的残留数据。仅在加载与切换聊天时执行，避开变量更新事件的写入竞争。
+  const ROOT_CONTAINERS = ['主要NPC', '同伴', '契约兽', '召唤物', '敌人', '$flags', '$avatarMap'];
+  const REMOVED_ROOT_KEYS = ['领地'];
+  const REMOVED_FLAG_KEYS = ['领地建设'];
+  function migrateStatData() {
+    try {
+      const vars = getVariables({ type: 'message', message_id: 'latest' });
+      const stat = vars?.stat_data;
+      if (!isPlainObject(stat)) return;
+      let changed = false;
+      for (const key of ROOT_CONTAINERS) {
+        if (stat[key] === undefined) { stat[key] = {}; changed = true; }
+      }
+      for (const key of REMOVED_ROOT_KEYS) {
+        if (stat[key] !== undefined) { delete stat[key]; changed = true; }
+      }
+      if (isPlainObject(stat.$flags)) {
+        for (const key of REMOVED_FLAG_KEYS) {
+          if (stat.$flags[key] !== undefined) { delete stat.$flags[key]; changed = true; }
+        }
+      }
+      if (changed) {
+        replaceVariables(vars, { type: 'message', message_id: 'latest' });
+        console.info('[变量结构] stat_data 根容器补全/下线数据清理完成');
+      }
+    } catch (e) {
+      console.warn('[变量结构] 根容器迁移失败:', e);
+    }
+  }
+  migrateStatData();
+  eventOn(tavern_events.CHAT_CHANGED, migrateStatData);
 });

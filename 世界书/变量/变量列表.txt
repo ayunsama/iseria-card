@@ -8,7 +8,7 @@
 //    - 同伴段新增「装备栏」输出（含面板效果）
 //    - 对齐 Schema 补全：四传奇觉醒 / 主角姓名 / 魔法栏 / 神术栏 / 权能 /
 //      NPC 关系字段（身份/关系分类/关系描述/关键事件/关系时间线）/
-//      召唤物 / 契约兽 / 领地（含建筑位与科技进度）
+//      召唤物 / 契约兽
 // ============================================================
 
 // ---- 精简物品输出（主角/同伴通用，新格式）----
@@ -73,7 +73,6 @@ const V = {
   英灵: getvar('stat_data.英灵', { defaults: {} }),
   召唤物: getvar('stat_data.召唤物', { defaults: {} }),
   契约兽: getvar('stat_data.契约兽', { defaults: {} }),
-  领地: getvar('stat_data.领地', { defaults: {} }),
   迷宫状态: getvar('stat_data.迷宫状态', { defaults: {} }),
   紧张度等级: getvar('stat_data.$flags.紧张度.等级', { defaults: '暗流期' }),
   $flags: getvar('stat_data.$flags', { defaults: {} })
@@ -363,55 +362,6 @@ else {
     if (b.外貌) print(`    外貌: ${b.外貌}\n`);
     if (b.性格) print(`    性格: ${b.性格}\n`);
     if (b.背景故事) print(`    背景故事: ${b.背景故事}\n`);
-    print('\n');
-  }
-}
-%>
-领地:
-<%
-const terrs = V.领地 || {};
-if (Object.keys(terrs).length === 0) { print('  无（玩家暂未拥有领地）\n'); }
-else {
-  for (const [tname, t] of Object.entries(terrs)) {
-    print(`  ${tname}:\n`);
-    print(`    规模等级: ${t.规模等级 || '村庄'} | 变种: ${t.变种 || '-'}\n`);
-    const pop = t.人口 || {};
-    print(`    人口: 总人口 ${pop.总人口 ?? 0} | 劳动人口 ${pop.劳动人口 ?? 0} | 满意度 ${pop.满意度 ?? 50} | 增长趋势: ${pop.增长趋势 || '平稳'}${pop.描述 ? ` | ${pop.描述}` : ''}\n`);
-    const mil = t.军队 || {};
-    print(`    军队: 总兵力 ${mil.总兵力 ?? 0} | 士气 ${mil.士气 ?? 50} | 装备: ${mil.装备水平 || '-'} | 指挥官: ${mil.指挥官 || '-'}${Object.keys(mil.军种构成 || {}).length ? ` | 军种: ${fmtRec(mil.军种构成)}` : ''}${mil.描述 ? ` | ${mil.描述}` : ''}\n`);
-    const tech = t.科技水平 || {};
-    print(`    科技水平: ${tech.等级 || '-'}${Object.keys(tech.领域 || {}).length ? ` | 领域: ${fmtRec(tech.领域)}` : ''}${(tech.待研发 || []).length ? ` | 待研发: ${tech.待研发.join('、')}` : ''}\n`);
-    const pol = t.政治派系 || {};
-    print(`    政治派系: 执政 ${pol.执政派系 || '-'} | 民心 ${pol.民心 ?? 50} | 局势: ${pol.局势 || '-'}${Object.keys(pol.派系格局 || {}).length ? ` | 派系: ${fmtRec(pol.派系格局)}` : ''}\n`);
-    const res = t.资源 || {};
-    print(`    资源: 储备 ${Object.keys(res.储备 || {}).length ? fmtRec(res.储备) : '-'}${res.特殊资源 ? ` | 特殊资源: ${res.特殊资源}` : ''}${Object.keys(res.物产 || {}).length ? ` | 物产: ${fmtRec(res.物产)}` : ''}\n`);
-    const dip = t.外交 || {};
-    print(`    外交: 关系 ${Object.keys(dip.关系 || {}).length ? fmtRec(dip.关系) : '-'}${Object.keys(dip.盟约 || {}).length ? ` | 盟约: ${Object.keys(dip.盟约).join('、')}` : ''}${Object.keys(dip.敌对 || {}).length ? ` | 敌对: ${Object.keys(dip.敌对).join('、')}` : ''}${Object.keys(dip.贸易协定 || {}).length ? ` | 贸易: ${Object.keys(dip.贸易协定).join('、')}` : ''}\n`);
-    const eco = t.经济 || {};
-    print(`    经济: 收入 ${eco.财政收入 ?? 0}/季 | 支出 ${eco.财政支出 ?? 0}/季 | 国库 ${eco.国库 ?? 0}${eco.商业发展 ? ` | 商业: ${eco.商业发展}` : ''}${Object.keys(eco.产业 || {}).length ? ` | 产业: ${fmtRec(eco.产业)}` : ''}\n`);
-    const bld = t.建筑 || {};
-    const built = bld.已建造 || {};
-    if (Object.keys(built).length) {
-      print(`    建筑位（种族:${bld.种族 || '人类'}）:\n`);
-      for (const [bn, bd] of Object.entries(built)) {
-        let bline = `      - ${bn} Lv.${bd.等级 ?? 1}`;
-        const bns = bd.加成 || {};
-        const bnArr = Object.entries(bns).filter(([k, v]) => v != null && v !== '');
-        if (bnArr.length) bline += `（${bnArr.map(([k, v]) => `${k}:${v}`).join(', ')}）`;
-        if (bd.描述) bline += ` ${bd.描述}`;
-        if (bd.建造日期) bline += `（${bd.建造日期}）`;
-        print(bline + '\n');
-      }
-    } else {
-      print(`    建筑位: 无（种族:${bld.种族 || '人类'}）\n`);
-    }
-    const ttech = t.科技 || {};
-    const tp = ttech.时代进度 || {};
-    const eraList = ['原始', '封建', '工业化', '信息'];
-    const curEraIdx = eraList.indexOf(ttech.当前时代 || '原始');
-    print(`    科技: 初始时代 ${ttech.初始时代 || ttech.当前时代 || '原始'} | 当前时代 ${ttech.当前时代 || '原始'} | 科技点 ${ttech.科技点 ?? 0} | 进度: ${eraList.map((e, ei) => { const ed = tp[e] || {}; let lit = Object.values(ed.已点亮 || {}).filter(Boolean).length; if (ei < curEraIdx) lit = 6; return `${e}:${lit}/6${ed.已晋升 || ei < curEraIdx ? '✓' : ''}`; }).join(' ')}\n`);
-    if (ttech.描述) print(`    ${ttech.描述}\n`);
-    if (t.描述) print(`    ${t.描述}\n`);
     print('\n');
   }
 }
