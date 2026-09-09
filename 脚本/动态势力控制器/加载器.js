@@ -2,9 +2,9 @@
 // 真实代码: github.com/ayunsama/iseria-ui@main/scripts/动态势力控制器.js
 // 更新方式: 推送仓库后, 玩家刷新酒馆页面即生效(?t=时间戳绕过CDN缓存)
 const _yzMirrors = [
-  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
-  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
   'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
+  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
+  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
 ];
 let _yzOk = false, _yzErr;
 for (const _yzUrl of _yzMirrors) {
