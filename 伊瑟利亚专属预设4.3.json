@@ -673,7 +673,7 @@
         "identifier": "765789ec-8e7d-4733-a54f-138d33f58d2c",
         "scriptName": "心声·母语风",
         "findRegex": "<心声\\|([^>|：\\n]+)\\|(精灵语|兽人语|矮人语|龙裔语|海妖语|翼民语|蜥蜴人语)>([\\s\\S]*?)<\\/心声>",
-        "replaceString": "<div style=\"margin:3px 0 3px 10px;font-size:12.5px;font-style:italic;color:#9a7fc0;line-height:1.7\">💭 <span style=\"opacity:.7\">$1 · 心声（$2）：</span><span style=\"font-family:'Nirmala UI','Noto Sans Devanagari','Cambria','Leelawadee UI',serif\">$3</span></div>",
+        "replaceString": "<div style=\"margin:3px 0 3px 10px;line-height:1.7\"><span style=\"font-size:11.5px;opacity:.7\">💭 $1 · 心声（$2）：</span><b style=\"color:#9a7fc0;font-style:italic;font-family:'Nirmala UI','Noto Sans Devanagari','Cambria',serif\">$3</b></div>",
         "placement": [
           2
         ],
@@ -689,7 +689,7 @@
         "identifier": "582838e0-f273-4005-bb48-1d5865fca180",
         "scriptName": "心声·指定色",
         "findRegex": "<心声\\|([^>|：\\n]+)\\|([^>|：\\n]+)>([\\s\\S]*?)<\\/心声>",
-        "replaceString": "<div style=\"margin:3px 0 3px 10px;font-size:12.5px;font-style:italic;color:$2;line-height:1.6\">💭 <span style=\"opacity:.7\">$1 · 心声：</span>$3</div>",
+        "replaceString": "<div style=\"margin:3px 0 3px 10px;line-height:1.7\"><span style=\"font-size:11.5px;opacity:.7\">💭 $1 · 心声：</span><b style=\"color:$2;font-style:italic\">$3</b></div>",
         "placement": [
           2
         ],
@@ -705,7 +705,7 @@
         "identifier": "ddb22c39-c117-4dad-867d-60dd5d5176a5",
         "scriptName": "心声·默认",
         "findRegex": "<心声\\|([^>|：\\n]+)>([\\s\\S]*?)<\\/心声>",
-        "replaceString": "<div style=\"margin:3px 0 3px 10px;font-size:12.5px;font-style:italic;color:#9a7fc0;line-height:1.6\">💭 <span style=\"opacity:.7\">$1 · 心声：</span>$2</div>",
+        "replaceString": "<div style=\"margin:3px 0 3px 10px;line-height:1.7\"><span style=\"font-size:11.5px;opacity:.7\">💭 $1 · 心声：</span><b style=\"color:#9a7fc0;font-style:italic\">$2</b></div>",
         "placement": [
           2
         ],
