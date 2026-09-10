@@ -1,22 +1,36 @@
 <%
 // 信仰神术控制器（蓝灯常驻）：按 主角.基础信息.信仰 从禁用条目「神明术式库」截取该神的神术特征与术列表。
-const _faith = String(getvar('stat_data.主角.基础信息.信仰', { defaults: '无信仰' }) || '无信仰').trim();
-if (_faith && _faith !== '无信仰') {
-  const _ALIAS = { '圣光神':'圣光神·索利昂','索利昂':'圣光神·索利昂','战争之主':'战争之主·巴尔迦斯','巴尔迦斯':'战争之主·巴尔迦斯','海潮母神':'海潮母神·玛瑞尔','玛瑞尔':'海潮母神·玛瑞尔','星辉之树':'星辉之树·艾尔洛维安','艾尔洛维安':'星辉之树·艾尔洛维安','炉心父神':'炉心父神·多恩','多恩':'炉心父神·多恩','苍狼大父':'苍狼大父·库图拉','库图拉':'苍狼大父·库图拉','风灵':'风灵·希尔菲德','希尔菲德':'风灵·希尔菲德','深渊之潮':'深渊之潮·涅柔斯','涅柔斯':'深渊之潮·涅柔斯','冰祖':'冰祖·科里维坦','科里维坦':'冰祖·科里维坦','大蛇母':'大蛇母·希索拉','克洛索克':'沼牙·克洛索克','沼牙':'沼牙·克洛索克','大地父':'大地父·奥姆巴拉','奥姆巴拉':'大地父·奥姆巴拉','赤日猎主':'赤日猎主·恩达卡','恩达卡':'赤日猎主·恩达卡','灶火小神':'灶火小神·波比','波比':'灶火小神·波比','洞穴之母':'洞穴之母·格莉奇','格莉奇':'洞穴之母·格莉奇','暗月':'暗月·诺克提亚','诺克提亚':'暗月·诺克提亚','泡沫王':'泡沫王·布鲁普','布鲁普':'泡沫王·布鲁普','铁角灵':'铁角灵·巴尔古夫','巴尔古夫':'铁角灵·巴尔古夫','巨狼灵':'巨狼灵·加尔姆','加尔姆':'巨狼灵·加尔姆','泥牙灵':'泥牙灵·格罗什','格罗什':'泥牙灵·格罗什','巨熊灵':'巨熊灵·乌尔萨','乌尔萨':'巨熊灵·乌尔萨','暗鳞灵':'暗鳞灵·希索拉','裂风灵':'裂风灵·瑟尔温','瑟尔温':'裂风灵·瑟尔温' };
-  const _name = _ALIAS[_faith] || _faith;
-  let _lib = '';
-  if (typeof getwi === 'function') { try { _lib = String(await getwi('神明术式库') || ''); } catch (e) {} }
-  const _tag = '【' + _name + '】';
-  const _s = _lib.indexOf(_tag);
-  let _sec = '';
-  if (_s >= 0) {
-    let _e = _lib.indexOf('【', _s + _tag.length);
-    if (_e < 0) _e = _lib.length;
-    _sec = _lib.slice(_s + _tag.length, _e).trim();
+// 匹配三级规则：①信仰串与库内【神名】完全相等 → ②互相包含（"圣光神"命中【圣光神·索利昂】，反之亦然）
+// → ③多命中时优先「·」前缀相等的（区分 大蛇母·希索拉 / 暗鳞灵·希索拉），仍多则取库内第一个。
+const _faFaith = String(getvar('stat_data.主角.基础信息.信仰', { defaults: '无信仰' }) || '无信仰').trim();
+if (_faFaith && _faFaith !== '无信仰') {
+  let _faLib = '';
+  if (typeof getwi === 'function') { try { _faLib = String(await getwi('神明术式库') || ''); } catch (e) {} }
+  const _faHeads = [];
+  const _faRe = /【([^【】\n]+)】/g;
+  let _faM;
+  while ((_faM = _faRe.exec(_faLib)) !== null) {
+    const _faH = _faM[1].trim();
+    if (_faH && _faH !== '神名') _faHeads.push(_faH); // 跳过开头说明行里的【神名】占位
+  }
+  let _faName = _faHeads.find(h => h === _faFaith) || '';
+  if (!_faName) {
+    const _faHits = _faHeads.filter(h => h.includes(_faFaith) || _faFaith.includes(h));
+    if (_faHits.length > 0) {
+      _faName = _faHits.find(h => h.split('·')[0] === _faFaith.split('·')[0]) || _faHits[0];
+    }
+  }
+  let _faSec = '';
+  if (_faName) {
+    const _faTag = '【' + _faName + '】';
+    const _faS = _faLib.indexOf(_faTag);
+    let _faE = _faLib.indexOf('【', _faS + _faTag.length);
+    if (_faE < 0) _faE = _faLib.length;
+    _faSec = _faLib.slice(_faS + _faTag.length, _faE).trim();
   }
 %>
 <信仰神术>
-你信仰【<%= _name %>】。神术机制（信仰之池/型与量）见【体系·神术】；该神的池状态与活跃度见神明速览。你的神术请求按以下术式显现：
-<%= _sec || '（术式库暂缺该神术列表：严格按其神术特征与体系·神术的型/量规则裁定，勿臆造其他神明的术式。）' %>
+你信仰【<%= _faName || _faFaith %>】。神术机制（信仰之池/型与量）见【体系·神术】；该神的池状态与活跃度见神明速览。你的神术请求按以下术式显现：
+<%= _faSec || '（术式库暂无该神的现成术列表：结合其神明条目中的性质与神术特征、按【体系·神术】的型/量规则即兴裁定术式，勿使用其他神明的术式名。）' %>
 </信仰神术>
 <% } %>
