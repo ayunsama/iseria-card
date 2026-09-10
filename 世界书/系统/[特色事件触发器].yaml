@@ -7,7 +7,9 @@
 //   ① 等级下限 ② 等级上限 ③ 限定地点模糊匹配（当前地点字符串【包含】
 //     限定地点字段即命中，如地点="鳞荒·龙巢边缘" 命中 限定地点:"鳞荒"；
 //     限定地点为空 = 任意地点） ④ 概率掷骰（0-100 百分比）
-// ▸ 候选事件每回合最多输出 2 条，由 <特色事件> 标签包裹交给 AI 推进
+// ▸ 全局无事件闸门：默认 90% 的回合什么都不输出（_seQuietRate，0~100 可调，
+//   数值越大事件越稀有）。通过闸门的回合才进入事件池采样，命中多条时随机取 1 条输出
+// ▸ 误入小世界为独立的 4% 掷骰，不受此闸门影响；触发时优先于普通事件
 // ▸ 事件池：EVENTS 数组，用户可自行增删，每条格式：
 //   { 名称, 最低等级, 最高等级, 限定地点(空=任意), 概率, 描述 }
 // ═══════════════════════════════════════════════════════════════
@@ -158,15 +160,23 @@ if (Math.random() * 100 < 4) { // 4% 每回复
   }
 }
 
-// ═══ 状态机门槛：①等级下限 ②等级上限 ③地点模糊包含匹配 → 全部通过才掷概率 ═══
-const _seMatches = [];
-for (const ev of EVENTS) {
-  if (_seLvl < ev.最低等级) continue;                 // ① 低于下限
-  if (_seLvl > ev.最高等级) continue;                 // ② 高于上限
-  if (ev.限定地点 && !_seLoc.includes(ev.限定地点)) continue; // ③ 地点不匹配（空=任意）
-  if (Math.random() * 100 > ev.概率) continue;         // ④ 概率掷骰
-  _seMatches.push(ev);
+// ═══ 全局无事件闸门：默认 90% 的回合静默（想提高事件频率就调小 _seQuietRate） ═══
+const _seQuietRate = 90;
+const _seHits = [];
+if (Math.random() * 100 >= _seQuietRate) {
+  // 状态机门槛：①等级下限 ②等级上限 ③地点模糊包含匹配 → 全部通过才掷概率
+  for (const ev of EVENTS) {
+    if (_seLvl < ev.最低等级) continue;                 // ① 低于下限
+    if (_seLvl > ev.最高等级) continue;                 // ② 高于上限
+    if (ev.限定地点 && !_seLoc.includes(ev.限定地点)) continue; // ③ 地点不匹配（空=任意）
+    if (Math.random() * 100 > ev.概率) continue;         // ④ 概率掷骰
+    _seHits.push(ev);
+  }
 }
+// 命中多条时优先取「地点限定」事件（通用事件数量占优，均匀抽会淹没地点事件），其次通用事件
+const _seLocHits = _seHits.filter(ev => ev.限定地点);
+const _sePool = _seLocHits.length > 0 ? _seLocHits : _seHits;
+const _seMatches = _sePool.length > 0 ? [_sePool[Math.floor(Math.random() * _sePool.length)]] : [];
 %>
 <% if (_seFall) { %>
 <特色事件>
