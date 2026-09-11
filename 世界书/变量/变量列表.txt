@@ -63,6 +63,14 @@ function eraAge(birthStr, nowStr) {
   if (n.mo < b.mo || (n.mo === b.mo && n.d < b.d)) age -= 1;
   return Math.max(0, age);
 }
+// 攻击/能力 等列表字段容错：AI 偶尔把它们写成字符串或对象，直接 .map 会炸掉整份变量列表（EJS Error: XX.map is not a function）
+function _asArr(v) {
+  if (Array.isArray(v)) return v;
+  if (v == null || v === '') return [];
+  if (typeof v === 'string') return [{ 名称: v, 类型: '-', 伤害: v, 描述: v }];
+  if (typeof v === 'object') return Object.entries(v).map(([k, d]) => (typeof d === 'string' ? { 名称: k, 描述: d } : { 名称: k, ...d }));
+  return [{ 名称: String(v) }];
+}
 
 // ---- 读取变量 ----
 const V = {
@@ -338,8 +346,8 @@ else {
     print(`    种族: ${s.种族 || '-'} | 等阶: ${s.等阶 || '普通'} | 等级: ${s.等级 ?? 1} | 防御值: ${s.防御值 ?? 10} | 移动速度: ${s.移动速度 ?? 0} | 先攻修正: ${s.先攻修正 ?? 0}\n`);
     print(`    基础属性: 力${_.get(s, '基础属性.力量', 10)} 敏${_.get(s, '基础属性.敏捷', 10)} 体${_.get(s, '基础属性.体质', 10)} 智${_.get(s, '基础属性.智力', 10)} 感${_.get(s, '基础属性.感知', 10)} 魅${_.get(s, '基础属性.魅力', 10)}\n`);
     print(`    基础状态: HP ${_.get(s, '基础状态.HP.当前', 0)}/${_.get(s, '基础状态.HP.最大', 0)} | MP ${_.get(s, '基础状态.MP.当前', 0)}/${_.get(s, '基础状态.MP.最大', 0)} | SP ${_.get(s, '基础状态.SP.当前', 0)}/${_.get(s, '基础状态.SP.最大', 0)}\n`);
-    if ((s.攻击 || []).length) print(`    攻击: ${s.攻击.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`);
-    if ((s.能力 || []).length) print(`    能力: ${s.能力.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`);
+    if (_asArr(s.攻击).length) { const _atk = _asArr(s.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`); }
+    if (_asArr(s.能力).length) { const _ab = _asArr(s.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`); }
     print(`    弱点: ${s.弱点 || '无'} | 抗性: ${s.抗性 || '无'} | 免疫: ${s.免疫 || '无'}\n`);
     print(`    召唤者: ${s.召唤者 || '主角'} | 持续时间: ${s.持续时间 || '-'} | 状态: ${s.状态 || '-'}\n`);
     if (s.外貌) print(`    外貌: ${s.外貌}\n`);
@@ -358,8 +366,8 @@ else {
     print(`    体型: ${b.体型 || '中型'} | 元素属性: ${b.元素属性 || '无'} | 羁绊: ${b.羁绊 ?? 0} | 防御值: ${b.防御值 ?? 10} | 移动速度: ${b.移动速度 ?? 0} | 先攻修正: ${b.先攻修正 ?? 0} | 状态: ${b.状态 || '-'}\n`);
     print(`    基础属性: 力${_.get(b, '基础属性.力量', 10)} 敏${_.get(b, '基础属性.敏捷', 10)} 体${_.get(b, '基础属性.体质', 10)} 智${_.get(b, '基础属性.智力', 10)} 感${_.get(b, '基础属性.感知', 10)} 魅${_.get(b, '基础属性.魅力', 10)}\n`);
     print(`    基础状态: HP ${_.get(b, '基础状态.HP.当前', 0)}/${_.get(b, '基础状态.HP.最大', 0)} | MP ${_.get(b, '基础状态.MP.当前', 0)}/${_.get(b, '基础状态.MP.最大', 0)} | SP ${_.get(b, '基础状态.SP.当前', 0)}/${_.get(b, '基础状态.SP.最大', 0)} | 经验: ${_.get(b, '基础状态.经验值.当前', 0)}/${_.get(b, '基础状态.经验值.升级所需', 100)}\n`);
-    if ((b.攻击 || []).length) print(`    攻击: ${b.攻击.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`);
-    if ((b.能力 || []).length) print(`    能力: ${b.能力.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`);
+    if (_asArr(b.攻击).length) { const _atk = _asArr(b.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`); }
+    if (_asArr(b.能力).length) { const _ab = _asArr(b.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`); }
     if (b.吐息) print(`    吐息: ${b.吐息.名称 || '-'}（元素:${b.吐息.元素 || '-'} | ${b.吐息.伤害骰 || '-'} | 范围:${b.吐息.范围 || '-'} | 冷却:${b.吐息.冷却 || '-'}）\n`);
     print(`    弱点: ${b.弱点 || '无'} | 抗性: ${b.抗性 || '无'} | 免疫: ${b.免疫 || '无'}\n`);
     if (b.外貌) print(`    外貌: ${b.外貌}\n`);
@@ -387,7 +395,7 @@ else {
     print(line + '\n');
     if (d.关系描述) print(`    关系描述: ${d.关系描述}\n`);
     if (d.关键事件) print(`    关键事件: ${d.关键事件}\n`);
-    if (d.关系时间线 && d.关系时间线.length) print(`    时间线: ${d.关系时间线.map(e => `${e.时间}:${e.事件}`).join('; ')}\n`);
+    if (Array.isArray(d.关系时间线) && d.关系时间线.length) print(`    时间线: ${d.关系时间线.map(e => `${e.时间}:${e.事件}`).join('; ')}\n`);
     if (d.心里话) print(`    心里话: ${d.心里话}\n`);
   }
 }
@@ -402,7 +410,7 @@ else {
   已发现: <%
   const _mz = V.迷宫状态 || {};
   const _fd = _mz.已发现 || {};
-  const _fdkeys = Object.keys(_fd).filter(k => _fd[k] && _fd[k].length);
+  const _fdkeys = Object.keys(_fd).filter(k => Array.isArray(_fd[k]) && _fd[k].length);
   if (_fdkeys.length === 0) print('无');
   else print(_fdkeys.map(k => `${k}:L${_fd[k].map(x => x.层).join('/')}发现[${_fd[k].map(x => x.项).join(';')}]`).join(' | '));
   %>
