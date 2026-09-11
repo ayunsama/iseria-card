@@ -395,7 +395,12 @@ else {
     print(line + '\n');
     if (d.关系描述) print(`    关系描述: ${d.关系描述}\n`);
     if (d.关键事件) print(`    关键事件: ${d.关键事件}\n`);
-    if (Array.isArray(d.关系时间线) && d.关系时间线.length) print(`    时间线: ${d.关系时间线.map(e => `${e.时间}:${e.事件}`).join('; ')}\n`);
+    if (Array.isArray(d.关系时间线) && d.关系时间线.length) {
+      const _npcFull = V.$flags?.NPC事项全量 === true;
+      const _tl = _npcFull ? d.关系时间线 : d.关系时间线.slice(-5);
+      print(`    时间线${_npcFull ? '' : `·近${_tl.length}条(共${d.关系时间线.length})`}: ${_tl.map(e => `${e.时间 || ''}:${e.事件 || ''}`).join('; ')}
+`);
+    }
     if (d.心里话) print(`    心里话: ${d.心里话}\n`);
   }
 }
