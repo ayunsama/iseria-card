@@ -1,30 +1,56 @@
-// 伊瑟利亚 · 动态势力控制器 — 远程加载器
+// 伊瑟利亚 · 动态势力控制器 — 远程加载器（缓存优先模式）
 // 真实代码: github.com/ayunsama/iseria-ui@main/scripts/动态势力控制器.js
-// 更新方式: 推送仓库后, 玩家刷新酒馆页面即生效(?t=时间戳绕过CDN缓存)
+// 策略: localStorage缓存秒启动(离线可用) + 后台检查更新提示刷新 + CDN三镜像容灾
+const _yzKey = 'iseria_cache_动态势力控制器';
 const _yzMirrors = [
   'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
   'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
   'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/动态势力控制器.js',
 ];
-let _yzOk = false, _yzErr;
-for (const _yzUrl of _yzMirrors) {
+async function _yzRun(_code, _src) {
   try {
-    const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!_r.ok) throw new Error('HTTP ' + _r.status);
-    const _code = await _r.text();
-    // 双策略：import() 承载 ESM(含顶层await)；失败回退全局 eval 兜底宽松模式脚本
-    try {
-      await import(_yzUrl + '?t=' + Date.now());
-    } catch (_me) {
-      console.warn('[伊瑟利亚外链脚本] 模块方式失败, 改用全局执行:', _me);
-      (0, eval)(_code);
-    }
-    _yzOk = true;
-    console.info('[伊瑟利亚外链脚本] 动态势力控制器 加载成功');
-    break;
-  } catch (_e) {
-    _yzErr = _e;
-    console.warn('[伊瑟利亚外链脚本] 镜像失败:', _yzUrl, _e);
+    const _burl = URL.createObjectURL(new Blob([_code], { type: 'text/javascript' }));
+    await import(_burl);
+    return true;
+  } catch (_be) {
+    console.warn('[伊瑟利亚外链脚本] ' + _src + ' Blob模块失败, 回退全局执行:', _be);
+    try { (0, eval)(_code); return true; } catch (_e2) { return false; }
   }
 }
-if (!_yzOk) toastr.error('动态势力控制器 外链加载失败：' + (_yzErr?.message || _yzErr) + '（三个镜像均不可达，请检查网络）', '伊瑟利亚脚本');
+let _yzCached = null;
+try { _yzCached = localStorage.getItem(_yzKey); } catch (_e) {}
+let _yzBooted = false;
+if (_yzCached) {
+  _yzBooted = await _yzRun(_yzCached, '本地缓存');
+  if (_yzBooted) console.info('[伊瑟利亚外链脚本] 动态势力控制器 缓存启动成功（后台检查更新中）');
+  else try { localStorage.removeItem(_yzKey); } catch (_e) {}
+}
+if (!_yzBooted) {
+  let _yzErr;
+  for (const _yzUrl of _yzMirrors) {
+    try {
+      const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!_r.ok) throw new Error('HTTP ' + _r.status);
+      const _code = await _r.text();
+      try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+      _yzBooted = await _yzRun(_code, 'CDN');
+      if (_yzBooted) { console.info('[伊瑟利亚外链脚本] 动态势力控制器 加载成功'); break; }
+    } catch (_e) { _yzErr = _e; console.warn('[伊瑟利亚外链脚本] 镜像失败:', _yzUrl, _e); }
+  }
+  if (!_yzBooted) toastr.error('动态势力控制器 外链加载失败：' + (_yzErr?.message || _yzErr) + '（三个镜像均不可达且无可用缓存，请检查网络）', '伊瑟利亚脚本');
+} else {
+  (async () => {
+    for (const _yzUrl of _yzMirrors) {
+      try {
+        const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!_r.ok) return;
+        const _code = await _r.text();
+        if (_code && _code !== _yzCached) {
+          try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+          if (typeof toastr !== 'undefined') toastr.info('脚本有新版本，刷新页面后生效', '伊瑟利亚脚本');
+        }
+        return;
+      } catch (_e) {}
+    }
+  })();
+}
