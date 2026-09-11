@@ -21,7 +21,8 @@ import zlib
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PNG = os.path.join(DIR, "伊瑟利亚大陆.json.png")
-TARGET = os.path.join(DIR, "伊瑟利亚大陆3.4.png")
+BASE_IMAGE = os.path.join(DIR, "卡面底图.png")   # 复用底图图像数据（原图不动）
+TARGET = os.path.join(DIR, "伊瑟利亚大陆3.42.png")
 
 
 def read_chunks(path):
@@ -59,7 +60,7 @@ def main():
     print(f"新卡数据: {data.get('name')} v{data.get('character_version')} | "
           f"脚本 {len(scripts)} 个 | 世界书 {len(data.get('character_book', {}).get('entries', []))} 条")
 
-    chunks = read_chunks(TARGET)
+    chunks = read_chunks(BASE_IMAGE)
     replaced = False
     for chunk in chunks:
         if chunk[0] == b"tEXt" and chunk[1].startswith(b"chara\x00"):
