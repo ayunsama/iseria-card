@@ -1,8 +1,8 @@
 <图琳_id70>
-<% if (!(['图琳·伊兹尔'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
-图琳·伊兹尔:
+<% if (!(['希佐阿·科察尔'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+希佐阿·科察尔:
    基本信息:
-    姓名: 图琳·伊兹尔
+    姓名: 希佐阿·科察尔
     种族: 蜥蜴种
     性别: 女
     年龄: 52岁（七蜕者）

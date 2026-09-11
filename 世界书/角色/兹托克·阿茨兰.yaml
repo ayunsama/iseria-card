@@ -1,8 +1,8 @@
 <奥托坎_id69>
-<% if (!(['奥托坎·兹特利'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
-奥托坎·兹特利:
+<% if (!(['兹托克·阿茨兰'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+兹托克·阿茨兰:
    基本信息:
-    姓名: 奥托坎·兹特利
+    姓名: 兹托克·阿茨兰
     种族: 蜥蜴种
     性别: 男
     年龄: 47岁
