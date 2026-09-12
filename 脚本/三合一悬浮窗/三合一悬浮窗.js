@@ -1,5 +1,30 @@
 // 伊瑟利亚 · 三合一悬浮窗（内嵌版，2026-09-12：外链模式在部分网络环境不可靠，应用户要求内嵌）
-async function __iseriaHubBoot() {
+// 三合一悬浮窗 v3.2.3 · CDN 优先 + 内嵌兜底
+(async () => {
+  const bust = '?t=' + Date.now();
+  const hosts = ['cdn.jsdelivr.net', 'fastly.jsdelivr.net', 'testingcf.jsdelivr.net'];
+  for (const h of hosts) {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
+    try {
+      const r = await fetch('https://' + h + '/gh/ayunsama/iseria-ui@main/scripts/%E4%B8%89%E5%90%88%E4%B8%80%E6%82%AC%E6%B5%AE%E7%AA%97.js' + bust, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const code = await r.text();
+      if (code.length < 100000) throw new Error('内容异常 ' + code.length);
+      console.log('[三合一] 使用云端版 (' + Math.round(code.length / 1024) + ' KB via ' + h + ')');
+      (0, eval)(code);
+      return;
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      console.warn('[三合一] 云端源失败，换下一个:', e && e.message);
+    }
+  }
+  console.log('[三合一] 云端三源均不可用，使用卡内内嵌版');
+  __iseriaHubBootFull();
+})();
+
+async function __iseriaHubBootFull(){
 let e,n,t,a,r;
 {
   const _yzDeps = ['https://cdn.jsdelivr.net', 'https://fastly.jsdelivr.net', 'https://testingcf.jsdelivr.net'];
