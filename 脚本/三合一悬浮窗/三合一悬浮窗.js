@@ -222,19 +222,19 @@ async function onClearPlanMenu(){const v=prompt('清空哪一部分？（输入�
         try { localStorage.setItem(LASTUSER_KEY, JSON.stringify({ chat: window.__iseriaDbChat ? window.__iseriaDbChat() : '', floor: floor })); } catch (e) {}
     }
     function _isFresh(stored) {
-        // 新鲜度：分析必须是当前聊天、且针对最后一条用户消息；否则视为陈旧不注入
+        // v3.1 新鲜度：仅按聊天隔离判断。分析天然比消息晚完成，若按楼层严格匹配，
+        // 常规回复（提示词在发送瞬间组装）将永远注入不到分析——只按聊天拦截跨聊天串数据。
         try {
-            const last = JSON.parse(localStorage.getItem(LASTUSER_KEY) || 'null');
-            if (!last) return true;                                   // 无记录（升级前数据）→ 放宽放行
-            if (last.chat && window.__iseriaDbChat && last.chat !== window.__iseriaDbChat()) return false;
-            return Number(stored.floor) === Number(last.floor);
-        } catch (e) { return true; }
+            const cur = window.__iseriaDbChat ? window.__iseriaDbChat() : '';
+            if (stored.chat && cur && stored.chat !== cur) return false;
+        } catch (e) {}
+        return true;
     }
     function readLatestOutput() {
         let out = null;
         try {
             const s = JSON.parse(localStorage.getItem(OUT_KEY_LS) || 'null');
-            if (s && s.text) out = { floor: Number(s.floor), text: s.text };
+            if (s && s.text) out = { chat: s.chat || '', floor: Number(s.floor), text: s.text };
         } catch (e) {}
         if (!out) {
             try {
@@ -242,7 +242,7 @@ async function onClearPlanMenu(){const v=prompt('清空哪一部分？（输入�
                 const vars = TH && TH.getVariables ? TH.getVariables({ type: 'chat' }) || {} : {};
                 const outs = vars[OUT_KEY_CHAT] || vars[OUT_KEY_CHAT_OLD] || {};
                 const floors = Object.keys(outs).map(Number).sort(function (a, b) { return b - a; });
-                if (floors.length) out = { floor: floors[0], text: outs[floors[0]] || '' };
+                if (floors.length) out = { chat: '', floor: floors[0], text: outs[floors[0]] || '' };
             } catch (e) {}
         }
         return out;
