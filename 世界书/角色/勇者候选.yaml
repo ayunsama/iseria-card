@@ -10,7 +10,7 @@ const _eykD = String(getvar('stat_data.世界.日期', { defaults: '' }) || '');
 const _eykM = _eykD.match(/圣光历(\d+)年(?:\s*(\d+)月)?/);
 const _eykP = (_eykM ? Number(_eykM[1]) * 12 : 1497 * 12) + (_eykM && _eykM[2] ? Number(_eykM[2]) : 1);
 const _eykS = _eykP < 17967 ? '潜伏期' : _eykP < 17974 ? '夺权期' : _eykP < 18001 ? '执棋期' : '终局期';
-const _eykAge = Math.max(0, Math.floor(_eykP / 12) - 1476); // 1476年生，随世界.日期自动增龄
+const _eykAge = Math.floor(_eykP / 12) - 1476; // 1476年生，随世界.日期自动增龄；早于出生年时条目整体留空
 const _eykPh = _eykAge < 10 ? '童年（1-10岁）——瓦尔海姆地下设施的十七号实验体，编号即名字，六岁打断十二号三根肋骨后学会了"留手就一同淘汰"。'
   : _eykAge < 20 ? '青年（10-20岁）——十五岁编入魔导兵团获得军籍名"冯·艾森"，十七岁单人击溃敌军重装阵线晋升精英级。'
   : _eykAge < 40 ? '壮年（20-40岁）——十九岁清剿蚀骨域踏入史诗级，现任魔导兵团第一师团长，帝国战略级武器。'
@@ -122,6 +122,6 @@ ${_eykStg === 2 ? _eykCombatPost : '  战斗数据（非当前生涯期，按年
   功能:
     - 核心战斗主力
     - 对抗魔王与高阶魔兽的关键战力`
-print(`<艾莉卡_id8>\n${_usePost ? _艾莉卡命格后 : _艾莉卡命格前}\n  ◆时期动向（当前: ${_eykS}）: ${_eykT[_eykS] || ''}\n</艾莉卡_id8>\n`);
+if (_eykAge >= 0) print(`<艾莉卡_id8>\n${_usePost ? _艾莉卡命格后 : _艾莉卡命格前}\n  ◆时期动向（当前: ${_eykS}）: ${_eykT[_eykS] || ''}\n</艾莉卡_id8>\n`);
 })();
 %>

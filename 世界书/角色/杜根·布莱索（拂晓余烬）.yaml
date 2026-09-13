@@ -1,8 +1,6 @@
-<拂晓余烬·盾卫>
-<% if (!(['杜根·布莱索'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
 <%
 var _amDG = String(getvar('stat_data.世界.日期', { defaults: '' }) || '').match(/圣光历(\d+)年/);
-var _ageDG = Math.max(0, (_amDG ? Number(_amDG[1]) : 1497) - 1430);
+var _ageDG = (_amDG ? Number(_amDG[1]) : 1497) - 1430;
 var _sDG = _ageDG < 20 ? 0 : _ageDG < 50 ? 1 : _ageDG < 120 ? 2 : _ageDG < 180 ? 3 : 4;
 var _bDG = 2;
 var _phDG = _sDG === 0 ? '童年（1-20岁）——多尔海姆矿道里长大的矮人崽，个子还没镐高就会抡锤。'
@@ -16,6 +14,9 @@ var _hpDG = [15, 110, 148, 148, 130];
 var _dfDG = [8, 15, 19, 19, 17];
 var _atDG = ['矿道崽的锤法：个子还没镐高就会抡锤', '深脉守卫的塔盾战锤：守着矿道深处', '（基准期）', '以身为盾的绝对前排：伤害转移与阵线稳固', '老盾卫：胡须更长，盾仍未锈'];
 %>
+<% if (_ageDG >= 0) { %>
+<拂晓余烬·盾卫>
+<% if (!(['杜根·布莱索'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
 拂晓余烬小队·盾卫·杜根·布莱索:
   基本信息:
     姓名: 杜根·布莱索
@@ -69,4 +70,5 @@ var _atDG = ['矿道崽的锤法：个子还没镐高就会抡锤', '深脉守�
     - 伤害转移与阵线稳固
     - 矮人地下生存经验
 </拂晓余烬·盾卫>
+<% } %>
 <% } %>

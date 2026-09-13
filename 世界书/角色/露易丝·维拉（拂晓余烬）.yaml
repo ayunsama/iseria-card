@@ -1,8 +1,6 @@
-<拂晓余烬·队长>
-<% if (!(['露易丝·维拉'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
 <%
 var _amLW = String(getvar('stat_data.世界.日期', { defaults: '' }) || '').match(/圣光历(\d+)年/);
-var _ageLW = Math.max(0, (_amLW ? Number(_amLW[1]) : 1497) - 1475);
+var _ageLW = (_amLW ? Number(_amLW[1]) : 1497) - 1475;
 var _sLW = _ageLW < 10 ? 0 : _ageLW < 20 ? 1 : _ageLW < 40 ? 2 : _ageLW < 60 ? 3 : 4;
 var _bLW = 2;
 var _phLW = _sLW === 0 ? '童年（1-10岁）——边境没落骑士家的独女，九岁父亲战死、十岁祖宅抵债，抱着父亲的剑在雨里站了一夜，从此没再哭过。'
@@ -16,6 +14,9 @@ var _hpLW = [6, 70, 128, 118, 90];
 var _dfLW = [3, 12, 18, 17, 14];
 var _atLW = ['抱着父亲长剑的沉默孤女：还没学会挥它', '十二岁入行的佣兵：红发与长剑开始在铁锚营出名', '（基准期）', '反施法特化愈发老辣的壮年队长', '剑未锈，话更少'];
 %>
+<% if (_ageLW >= 0) { %>
+<拂晓余烬·队长>
+<% if (!(['露易丝·维拉'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
 拂晓余烬小队·队长·露易丝·维拉:
   基本信息:
     姓名: 露易丝·维拉
@@ -86,5 +87,6 @@ var _atLW = ['抱着父亲长剑的沉默孤女：还没学会挥它', '十二�
   print('    ' + (lvqT[lvqS] || ''));
 })();
 %>
-<% } %>
 </拂晓余烬·队长>
+<% } %>
+<% } %>

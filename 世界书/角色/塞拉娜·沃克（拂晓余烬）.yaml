@@ -1,8 +1,6 @@
-<拂晓余烬·法师>
-<% if (!(['塞拉娜·沃克'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
 <%
 var _amSW = String(getvar('stat_data.世界.日期', { defaults: '' }) || '').match(/圣光历(\d+)年/);
-var _ageSW = Math.max(0, (_amSW ? Number(_amSW[1]) : 1497) - 1473);
+var _ageSW = (_amSW ? Number(_amSW[1]) : 1497) - 1473;
 var _sSW = _ageSW < 10 ? 0 : _ageSW < 20 ? 1 : _ageSW < 40 ? 2 : _ageSW < 60 ? 3 : 4;
 var _bSW = 2;
 var _phSW = _sSW === 0 ? '童年（1-10岁）——样本瓶不离手的怪小孩，雨天蹲在泥里看水流向。'
@@ -16,6 +14,9 @@ var _hpSW = [5, 45, 62, 70, 58];
 var _dfSW = [4, 10, 14, 15, 13];
 var _atSW = ['样本瓶不离手的学徒：天赋初显', '离塔野法师：水土双系初成，以佣兵为业', '（基准期）', '地形控制愈发老练：让战场替她说话', '元素之路的老行者：瓶中装着一生的地层'];
 %>
+<% if (_ageSW >= 0) { %>
+<拂晓余烬·法师>
+<% if (!(['塞拉娜·沃克'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
 拂晓余烬小队·法师·塞拉娜·沃克:
   基本信息:
     姓名: 塞拉娜·沃克
@@ -71,4 +72,5 @@ var _atSW = ['样本瓶不离手的学徒：天赋初显', '离塔野法师：�
     - 水文地质探索与导航
     - 元素感知与战术信息支援
 </拂晓余烬·法师>
+<% } %>
 <% } %>
