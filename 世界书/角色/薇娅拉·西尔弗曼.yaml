@@ -1,8 +1,8 @@
 <薇娅拉>
-<% if (!(['薇娅拉·银鬃'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
-薇娅拉·银鬃:
+<% if (!(['薇娅拉·西尔弗曼'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+薇娅拉·西尔弗曼:
   基本信息:
-    姓名: 薇娅拉·银鬃
+    姓名: 薇娅拉·西尔弗曼
     种族: 兽人（狼族×人类混血）
     性别: 女
     年龄: 28岁
