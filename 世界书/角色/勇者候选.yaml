@@ -122,6 +122,6 @@ ${_eykStg === 2 ? _eykCombatPost : '  战斗数据（非当前生涯期，按年
   功能:
     - 核心战斗主力
     - 对抗魔王与高阶魔兽的关键战力`
-if (_eykAge >= 0) print(`<艾莉卡_id8>\n${_usePost ? _艾莉卡命格后 : _艾莉卡命格前}\n  ◆时期动向（当前: ${_eykS}）: ${_eykT[_eykS] || ''}\n</艾莉卡_id8>\n`);
+if (_eykAge >= 0) print(`<艾莉卡_id8>\n${_usePost ? _艾莉卡命格后 : _艾莉卡命格前}${_eykAge >= 18 ? '\n  ◆时期动向（当前: ' + _eykS + '）: ' + (_eykT[_eykS] || '') : ''}\n</艾莉卡_id8>\n`);
 })();
 %>
