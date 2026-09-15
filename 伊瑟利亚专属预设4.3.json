@@ -446,7 +446,7 @@
         "id": "174063fb-fdbb-4acf-8aa7-71c2dbc7db7e",
         "markdownOnly": false,
         "maxDepth": null,
-        "minDepth": null,
+        "minDepth": 2,
         "placement": [
           2
         ],
