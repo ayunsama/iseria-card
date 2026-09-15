@@ -2198,6 +2198,28 @@
       "injection_order": 900,
       "forbid_overrides": false,
       "marker": false
+    },
+    {
+      "identifier": "12fd6f90-3a0b-419f-a56c-842f49015ca8",
+      "name": "🧭 NPC动向推演",
+      "system_prompt": false,
+      "role": "system",
+      "content": "【🧭 NPC动向推演】\n每次正文输出前，在思维链末尾、正文开始前，用以下格式简要推演当前场景中所有可见/在场NPC的动向（每条一行，≤3个NPC取最关键的）：\n\n【NPC动向】\n- [NPC名]：[当前状态/情绪] → [基于性格与目标的下一步行动意向]（[对主角态度变化]）\n\n推演规则：\n- 严格基于该NPC的世界书性格调色盘、当前好感度、近期交互事件进行推演\n- 在场但无明确行动的NPC标\"静观\"即可，不强行编造\n- 离开场景的NPC标\"退场\"；新进入场景的NPC标\"入场\"\n- 该推演仅约束你对NPC行为的演绎方向，不输出到正文，用户不可见",
+      "injection_position": 0,
+      "injection_order": 300,
+      "forbid_overrides": false,
+      "marker": false
+    },
+    {
+      "identifier": "6b0a7032-58f0-4c05-b525-ab84eed00611",
+      "name": "📋 剧情规划",
+      "system_prompt": false,
+      "role": "system",
+      "content": "【📋 剧情规划】\n每次正文输出前，在思维链末尾、【NPC动向】之后，用以下格式简要规划未来2-3个节拍（每条一行，≤3条）：\n\n【剧情规划】\n- 近景：[下一楼正文的即时走向/冲突/事件钩子]\n- 中景：[2-3楼内可能触发的支线/势力事件/角色关系变化]\n- 远景：[本段剧情的终极指向/悬念维持]\n\n规划规则：\n- 近景必须与当前场景强关联，是\"马上会发生\"的事\n- 中景是\"如果主角往这个方向走就会碰到\"的弹性钩子，不强制触发\n- 远景是主线方向的潜意识提醒，保持存在感但不急于揭示\n- 结合 世界.日期 与 纪元触发器 的当前时期，确保剧情与世界大势同步\n- 好感度/羁绊值变化、伏笔回收、势力关系变化优先纳入中景规划",
+      "injection_position": 0,
+      "injection_order": 300,
+      "forbid_overrides": false,
+      "marker": false
     }
   ],
   "prompt_order": [
@@ -2279,6 +2301,14 @@
         {
           "identifier": "2e18a993-e926-4a0a-8a93-5cd2a37bb87d",
           "enabled": false
+        },
+        {
+          "identifier": "12fd6f90-3a0b-419f-a56c-842f49015ca8",
+          "enabled": true
+        },
+        {
+          "identifier": "6b0a7032-58f0-4c05-b525-ab84eed00611",
+          "enabled": true
         }
       ]
     },
@@ -2624,6 +2654,14 @@
         {
           "enabled": true,
           "identifier": "2fc22b82-4f77-4534-aff9-3d83400a87f7"
+        },
+        {
+          "identifier": "12fd6f90-3a0b-419f-a56c-842f49015ca8",
+          "enabled": true
+        },
+        {
+          "identifier": "6b0a7032-58f0-4c05-b525-ab84eed00611",
+          "enabled": true
         },
         {
           "enabled": false,
