@@ -2224,6 +2224,55 @@
   ],
   "prompt_order": [
     {
+      "character_id": 100000,
+      "order": [
+        {
+          "enabled": true,
+          "identifier": "main"
+        },
+        {
+          "enabled": true,
+          "identifier": "worldInfoBefore"
+        },
+        {
+          "enabled": true,
+          "identifier": "charDescription"
+        },
+        {
+          "enabled": true,
+          "identifier": "charPersonality"
+        },
+        {
+          "enabled": true,
+          "identifier": "scenario"
+        },
+        {
+          "enabled": false,
+          "identifier": "enhanceDefinitions"
+        },
+        {
+          "enabled": true,
+          "identifier": "nsfw"
+        },
+        {
+          "enabled": true,
+          "identifier": "worldInfoAfter"
+        },
+        {
+          "enabled": true,
+          "identifier": "dialogueExamples"
+        },
+        {
+          "enabled": true,
+          "identifier": "chatHistory"
+        },
+        {
+          "enabled": true,
+          "identifier": "jailbreak"
+        }
+      ]
+    },
+    {
       "character_id": 100001,
       "order": [
         {
