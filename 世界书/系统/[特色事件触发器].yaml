@@ -149,11 +149,13 @@ const SMALL_WORLDS = [
   { 名:'绿华之庭', 权重:10, 入口:'你站在一根粗过山脉的巨树枝干上，绿色光柱从层叠的巨叶间洒下，整个世界的生态都攀附在这棵树上。' },
   { 名:'先民遗迹', 权重:5, 入口:'没有太阳——白昼来自天穹上一面缓缓转动的聚光镜阵。齿轮轨道的城市在原野尽头轰鸣，一队人形装甲落地围住你，为首者瞳孔上的环状纹路微微发亮。' },
 ];
-let _seFall = null;
+var _seFall = null;
 if (Math.random() * 100 < 4) { // 4% 每回复
-  const _total = SMALL_WORLDS.reduce((s, w) => s + w.权重, 0);
-  let _r = Math.random() * _total;
-  for (const w of SMALL_WORLDS) {
+  var _total = 0;
+  for (var _wi = 0; _wi < SMALL_WORLDS.length; _wi++) _total += SMALL_WORLDS[_wi].权重;
+  var _r = Math.random() * _total;
+  for (var _wi2 = 0; _wi2 < SMALL_WORLDS.length; _wi2++) {
+    var w = SMALL_WORLDS[_wi2];
     _r -= w.权重;
     if (_r <= 0) {
       _seFall = {
@@ -171,10 +173,11 @@ const _seQuietRate = 90;
 const _seHits = [];
 if (Math.random() * 100 >= _seQuietRate) {
   // 状态机门槛：①等级下限 ②等级上限 ③地点模糊包含匹配 → 全部通过才掷概率
-  for (const ev of EVENTS) {
+  for (var _ei = 0; _ei < EVENTS.length; _ei++) {
+    var ev = EVENTS[_ei];
     if (_seLvl < ev.最低等级) continue;                 // ① 低于下限
     if (_seLvl > ev.最高等级) continue;                 // ② 高于上限
-    if (ev.限定地点 && !_seLoc.includes(ev.限定地点)) continue; // ③ 地点不匹配（空=任意）
+    if (ev.限定地点 && _seLoc.indexOf(ev.限定地点) === -1) continue; // ③ 地点不匹配（空=任意）
     if (Math.random() * 100 > ev.概率) continue;         // ④ 概率掷骰
     _seHits.push(ev);
   }
