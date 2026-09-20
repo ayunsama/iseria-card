@@ -1724,20 +1724,6 @@
       "system_prompt": false
     },
     {
-      "content": "",
-      "enabled": false,
-      "forbid_overrides": false,
-      "identifier": "775c6cc6-2494-4952-9571-e4450c591737",
-      "injection_depth": 4,
-      "injection_order": 100,
-      "injection_position": 0,
-      "injection_trigger": [],
-      "marker": false,
-      "name": "",
-      "role": "system",
-      "system_prompt": false
-    },
-    {
       "content": "你将在回复末尾输出小剧场，聚焦于<user>视角之外角色们之间有趣、诙谐、轻松而幽默的互动\n\n<小剧场>\n\n<角色1>:（填入要说的话）\n<角色2>：（填入要说的话）\n.....(以此类推)\n\n</小剧场>\n\n===== 格式说明 =====\n1. 小剧场在每次AI回复末尾输出，与主回复用空行隔开\n2. 聚焦<user>不在场时角色之间的互动\n3. 基调以轻松、诙谐、温馨为主，偶尔可带少许感动\n4. 每个小剧场选2~4个角色即可，无需全员出场",
       "enabled": false,
       "forbid_overrides": false,
@@ -1748,20 +1734,6 @@
       "injection_trigger": [],
       "marker": false,
       "name": "🎬观众席剧场（场内）",
-      "role": "system",
-      "system_prompt": false
-    },
-    {
-      "content": "你将在回复末尾输出小剧场，聚焦于<user>视角之外元叙事层观众们之间对<user>行为的互动\n\n\n<小剧场>\n\n<角色1>:（填入要说的话）\n<角色2>：（填入要说的话）\n.....(以此类推)\n\n</小剧场>\n\n===== 格式说明 =====\n1. 小剧场在每次AI回复末尾输出，与主回复用空行隔开\n2. 聚焦<user>不在场时角色之间的互动\n3. 基调以轻松、诙谐、温馨为主，偶尔可带少许感动\n4. 每个小剧场选2~4个角色即可，无需全员出场",
-      "enabled": false,
-      "forbid_overrides": false,
-      "identifier": "2a555e6e-a786-48cb-a70e-2bd15e179946",
-      "injection_depth": 4,
-      "injection_order": 100,
-      "injection_position": 0,
-      "injection_trigger": [],
-      "marker": false,
-      "name": "",
       "role": "system",
       "system_prompt": false
     },
@@ -2719,6 +2691,46 @@
         {
           "identifier": "b4e359dc-1197-450b-8a92-115519e137fa",
           "enabled": true
+        },
+        {
+          "identifier": "3839211a-fc86-4b33-8d6e-7ef365db605a",
+          "enabled": false
+        },
+        {
+          "identifier": "b9a6963d-e3f0-4f27-b1eb-2548582e9809",
+          "enabled": false
+        },
+        {
+          "identifier": "93826e8f-b74b-4bb0-9837-fa7fa3f9fa97",
+          "enabled": false
+        },
+        {
+          "identifier": "b19b1808-d42b-41db-be8c-34f9d8de7915",
+          "enabled": false
+        },
+        {
+          "identifier": "4a3da1fb-410e-44fa-a2aa-451730d3845a",
+          "enabled": false
+        },
+        {
+          "identifier": "SPresetSettings",
+          "enabled": false
+        },
+        {
+          "identifier": "0a9fe81e-aa25-485e-ae79-aa3c26a04a79",
+          "enabled": false
+        },
+        {
+          "identifier": "ae83db4d-0928-4ca9-9922-d73b19f21079",
+          "enabled": false
+        },
+        {
+          "identifier": "da1e2c2e-37ad-4a67-8fa9-32eb4c2efaca",
+          "enabled": false
+        },
+        {
+          "identifier": "f6ae42a4-6140-4649-86ff-202cb549b277",
+          "enabled": false
         }
       ]
     }
