@@ -17,6 +17,9 @@ MOCK_FLOOR = '''<思维链>
 <content>
 <章节>第一章 · 边境的钟声</章节>
 <地点>塔伦镇</地点>
+<scene location="塔伦镇·中央广场" time="清晨" mood="平静">
+晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。
+</scene>
 晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。你把斗篷裹紧了些。
 
 「早啊，旅行者。」老铁匠的嗓音混着风箱的呼吸。
@@ -174,6 +177,8 @@ print('═══ 兼容性断言 ═══')
 checks = [
     ('羊皮纸容器存在',           'data-parchment' in text),
     ('页签iframe在容器内',       'pt-tab-wrap' in text and '<content>' not in text),
+    ('场景卡完整渲染',        'pt-scene' in text and '<scene location=' not in text and '— 时 清晨' in text and '◇ 境 平静' in text),
+    ('场景卡编号重置',        'counter-reset: ptscene' in text),
     ('章节头渲染',               'pt-chapter' in text and '<章节>第一章' not in text),
     ('地点横幅渲染',             'pt-banner' in text and '<地点>塔伦镇' not in text),
     ('无残留<content>标签',      '<content>' not in text and '</content>' not in text),

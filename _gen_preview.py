@@ -9,6 +9,7 @@ beautify = open(os.path.join(DIR, '界面/正文美化（暗色）.md'), encodin
 
 MOCK_BODY_1 = '''<div class="pt-chapter"><span class="orn">✦</span><span class="nm">第一章 · 边境的钟声</span><span class="orn">✦</span></div>
 <div class="pt-banner"><div class="nm">塔伦镇</div></div>
+<div class="pt-scene"><div class="no"></div><div class="bd"><div class="loc">塔伦镇·中央广场</div><div class="meta"><span>— 时 清晨</span><span>◇ 境 平静</span></div><div class="ex">晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。</div></div></div>
 晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。你把斗篷裹紧了些，沿着通往广场的缓坡向上走去。
 
 铁匠铺的炉火已经点燃，锤击声规律地回响在清晨的冷空气里。老铁匠看见你，停下手里的活计，用钳子夹起一块烧红的铁坯朝你扬了扬。

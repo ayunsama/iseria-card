@@ -340,7 +340,10 @@ function cotHeadHTML(){
   ">
     
 <div class="pt-chapter"><span class="orn">✦</span><span class="nm">第一章 · 边境的钟声</span><span class="orn">✦</span></div>
-<div class="pt-banner"><div class="nm">⚓ 塔伦镇</div></div>
+<div class="pt-banner"><div class="nm">塔伦镇</div></div>
+<div class="pt-scene"><div class="no"></div><div class="bd"><div class="loc">塔伦镇·中央广场</div><div class="meta"><span>— 时 清晨</span><span>◇ 境 平静</span></div><div class="ex">
+晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。
+</div></div></div>
 晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。你把斗篷裹紧了些。
 
 「早啊，旅行者。」老铁匠的嗓音混着风箱的呼吸。
@@ -14739,78 +14742,125 @@ body{background:transparent;font-family:'ZhuqueFangsong','Noto Serif SC',serif;o
       margin: 8px 0; opacity: 0.4;
     }
 
-    /* ===== 正文渲染器：章节头（<章节>xxx</章节> → .pt-chapter） ===== */
+    /* ===== 正文渲染器：章节头（<章节>xxx</章节> → .pt-chapter） =====
+       设计：左对齐大排版——左竖条 + 眉行小标签 + 超大章名 + 尾部金线（无职转生式 editorial 风） */
     [data-parchment] .pt-chapter {
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      margin: 26px 0 14px; padding: 4px 0;
-      animation: pt-in 0.7s ease-out both;
+      display: block;
+      margin: 30px 4px 20px;
+      padding: 12px 18px 14px 16px;
+      border-left: 4px solid var(--pt-accent);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 9%, transparent), transparent 72%);
+      animation: pt-in 0.7s ease both;
     }
-    [data-parchment] .pt-chapter .orn {
-      color: var(--pt-accent2); font-size: 11px; opacity: 0.7;
+    [data-parchment] .pt-chapter .orn { display: none; }
+    [data-parchment] .pt-chapter::before {
+      content: '▸ 剧情 · 章节';
+      display: block;
+      font-size: 11px; letter-spacing: 5px;
+      color: var(--pt-accent2); opacity: 0.9;
+      margin-bottom: 8px;
     }
     [data-parchment] .pt-chapter .nm {
-      font-size: clamp(16px, 3vw, 20px);
-      color: var(--pt-title);
-      letter-spacing: 6px; font-weight: 600;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-      font-family: 'ZhuqueFangsong', 'Noto Serif SC', serif;
+      display: block;
+      font-size: clamp(22px, 4.6vw, 30px);
+      font-weight: 800; color: var(--pt-title);
+      letter-spacing: 3px; line-height: 1.3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     }
     [data-parchment] .pt-chapter .nm::after {
-      content: ''; display: block; width: 52px; height: 1px;
-      margin: 8px auto 0;
-      background: linear-gradient(90deg, transparent, var(--pt-accent), transparent);
-      opacity: 0.6;
+      content: ''; display: block; width: 64px; height: 2px;
+      margin-top: 10px;
+      background: linear-gradient(90deg, var(--pt-accent), transparent);
+    }
+
+    /* ===== 正文渲染器：场景卡（<scene location time mood> → .pt-scene） =====
+       设计：编号 + 竖分隔线 + 地点大字 + 时/境元数据行 + 场景摘录（editorial 场景卡）；
+       编号用 CSS counter 自动 01/02/03，每楼羊皮纸容器内重置 */
+    [data-parchment] { counter-reset: ptscene; }
+    [data-parchment] .pt-scene {
+      counter-increment: ptscene;
+      display: flex; align-items: stretch; gap: 16px;
+      margin: 26px 4px 16px; padding: 13px 20px 14px 4px;
+      border-left: 4px solid var(--pt-accent);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 11%, rgba(0, 0, 0, 0.16)), color-mix(in srgb, var(--pt-accent) 4%, transparent) 70%, transparent);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+      animation: ptBannerIn 0.65s ease both;
+    }
+    [data-parchment] .pt-scene .no {
+      flex: 0 0 46px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 32px; font-weight: 400;
+      color: var(--pt-accent); opacity: 0.6;
+      border-right: 1px solid color-mix(in srgb, var(--pt-accent) 35%, transparent);
+    }
+    [data-parchment] .pt-scene .no::before {
+      content: counter(ptscene, decimal-leading-zero);
+    }
+    [data-parchment] .pt-scene .bd {
+      flex: 1; min-width: 0; display: block;
+    }
+    [data-parchment] .pt-scene .loc {
+      font-size: 19px; font-weight: 700; color: var(--pt-title);
+      letter-spacing: 2px; line-height: 1.4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--pt-accent) 30%, transparent);
+    }
+    [data-parchment] .pt-scene .meta {
+      display: flex; gap: 18px; flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px; letter-spacing: 1.5px;
+      color: var(--pt-accent2);
+    }
+    [data-parchment] .pt-scene .meta span { opacity: 0.95; }
+    [data-parchment] .pt-scene .ex {
+      margin-top: 9px;
+      font-size: 13px; color: var(--pt-text); opacity: 0.75;
+      line-height: 1.9; font-style: italic;
     }
 
     /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
-       设计：中央地名 + 两侧装饰线从中心向外交错展开 + ❖ 徽记旋入 + 字距收拢 */
+       设计：场景卡——左竖条 + 眉行小标签 + 大字地名 + 右下角锚徽水印（editorial 排版风）；
+       动画：卡片自左滑入，地名随后浮现 */
     [data-parchment] .pt-banner {
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-      margin: 26px 0 10px;
-      animation: ptBannerIn 1.1s ease both;
-    }
-    [data-parchment] .pt-banner::before,
-    [data-parchment] .pt-banner::after {
-      content: ''; flex: 0 1 170px; height: 1px; opacity: .8;
-      animation: ptLineIn 1s 0.15s ease both;
-    }
-    [data-parchment] .pt-banner::before {
-      background: linear-gradient(90deg, transparent, var(--pt-accent));
-      transform-origin: right center;
+      position: relative;
+      display: block;
+      margin: 26px 4px 16px;
+      padding: 14px 56px 15px 20px;
+      border-left: 4px solid var(--pt-accent);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 11%, rgba(0, 0, 0, 0.16)), color-mix(in srgb, var(--pt-accent) 4%, transparent) 70%, transparent);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      animation: ptBannerIn 0.65s ease both;
     }
     [data-parchment] .pt-banner::after {
-      background: linear-gradient(90deg, var(--pt-accent), transparent);
-      transform-origin: left center;
+      content: '⚓';
+      position: absolute; right: 12px; bottom: -8px;
+      font-size: 44px; line-height: 1;
+      color: var(--pt-accent); opacity: 0.13;
+      pointer-events: none;
     }
     [data-parchment] .pt-banner .nm {
-      display: inline-flex; align-items: center; gap: 9px;
-      font-size: 15px; color: var(--pt-title); font-weight: 600;
-      white-space: nowrap;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--pt-accent) 35%, transparent);
-      animation: ptBannerName 1.25s ease both;
+      display: block;
+      font-size: 20px; font-weight: 700; color: var(--pt-title);
+      letter-spacing: 3px; line-height: 1.45;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--pt-accent) 30%, transparent);
+      animation: ptBannerName 0.8s 0.1s ease both;
     }
-    [data-parchment] .pt-banner .nm::before,
-    [data-parchment] .pt-banner .nm::after {
-      font-size: 10px; color: var(--pt-accent2);
-      animation: ptBannerGem 1.15s 0.1s ease both;
+    [data-parchment] .pt-banner .nm::before {
+      content: '▸ 当前位置';
+      display: block;
+      font-size: 11px; font-weight: 400; letter-spacing: 5px;
+      color: var(--pt-accent2); opacity: 0.9;
+      margin-bottom: 6px;
+      text-shadow: none;
     }
-    [data-parchment] .pt-banner .nm::before { content: '❖'; }
-    [data-parchment] .pt-banner .nm::after { content: '❖'; }
     @keyframes ptBannerIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    @keyframes ptLineIn {
-      0% { transform: scaleX(0); }
-      100% { transform: scaleX(1); }
+      0% { opacity: 0; transform: translateX(-16px); }
+      100% { opacity: 1; transform: none; }
     }
     @keyframes ptBannerName {
-      0% { opacity: 0; letter-spacing: 12px; filter: blur(2px); }
-      100% { opacity: 1; letter-spacing: 5px; filter: none; }
-    }
-    @keyframes ptBannerGem {
-      0% { opacity: 0; transform: rotate(180deg) scale(0.4); }
-      100% { opacity: 0.9; transform: none; }
+      0% { opacity: 0; transform: translateX(10px); }
+      100% { opacity: 1; transform: none; }
     }
   </style>
 

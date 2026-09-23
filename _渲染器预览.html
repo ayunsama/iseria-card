@@ -169,6 +169,7 @@ body { background:#12100c; padding:20px 12px 60px; }
   ">
     <div class="pt-chapter"><span class="orn">✦</span><span class="nm">第一章 · 边境的钟声</span><span class="orn">✦</span></div>
 <div class="pt-banner"><div class="nm">塔伦镇</div></div>
+<div class="pt-scene"><div class="no"></div><div class="bd"><div class="loc">塔伦镇·中央广场</div><div class="meta"><span>— 时 清晨</span><span>◇ 境 平静</span></div><div class="ex">晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。</div></div></div>
 晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。你把斗篷裹紧了些，沿着通往广场的缓坡向上走去。
 
 铁匠铺的炉火已经点燃，锤击声规律地回响在清晨的冷空气里。老铁匠看见你，停下手里的活计，用钳子夹起一块烧红的铁坯朝你扬了扬。
@@ -440,6 +441,51 @@ body { background:#12100c; padding:20px 12px 60px; }
       content: ''; display: block; width: 64px; height: 2px;
       margin-top: 10px;
       background: linear-gradient(90deg, var(--pt-accent), transparent);
+    }
+
+    /* ===== 正文渲染器：场景卡（<scene location time mood> → .pt-scene） =====
+       设计：编号 + 竖分隔线 + 地点大字 + 时/境元数据行 + 场景摘录（editorial 场景卡）；
+       编号用 CSS counter 自动 01/02/03，每楼羊皮纸容器内重置 */
+    [data-parchment] { counter-reset: ptscene; }
+    [data-parchment] .pt-scene {
+      counter-increment: ptscene;
+      display: flex; align-items: stretch; gap: 16px;
+      margin: 26px 4px 16px; padding: 13px 20px 14px 4px;
+      border-left: 4px solid var(--pt-accent);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 11%, rgba(0, 0, 0, 0.16)), color-mix(in srgb, var(--pt-accent) 4%, transparent) 70%, transparent);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+      animation: ptBannerIn 0.65s ease both;
+    }
+    [data-parchment] .pt-scene .no {
+      flex: 0 0 46px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 32px; font-weight: 400;
+      color: var(--pt-accent); opacity: 0.6;
+      border-right: 1px solid color-mix(in srgb, var(--pt-accent) 35%, transparent);
+    }
+    [data-parchment] .pt-scene .no::before {
+      content: counter(ptscene, decimal-leading-zero);
+    }
+    [data-parchment] .pt-scene .bd {
+      flex: 1; min-width: 0; display: block;
+    }
+    [data-parchment] .pt-scene .loc {
+      font-size: 19px; font-weight: 700; color: var(--pt-title);
+      letter-spacing: 2px; line-height: 1.4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--pt-accent) 30%, transparent);
+    }
+    [data-parchment] .pt-scene .meta {
+      display: flex; gap: 18px; flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px; letter-spacing: 1.5px;
+      color: var(--pt-accent2);
+    }
+    [data-parchment] .pt-scene .meta span { opacity: 0.95; }
+    [data-parchment] .pt-scene .ex {
+      margin-top: 9px;
+      font-size: 13px; color: var(--pt-text); opacity: 0.75;
+      line-height: 1.9; font-style: italic;
     }
 
     /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
@@ -1102,6 +1148,51 @@ function triggerSlash(cmd){
       content: ''; display: block; width: 64px; height: 2px;
       margin-top: 10px;
       background: linear-gradient(90deg, var(--pt-accent), transparent);
+    }
+
+    /* ===== 正文渲染器：场景卡（<scene location time mood> → .pt-scene） =====
+       设计：编号 + 竖分隔线 + 地点大字 + 时/境元数据行 + 场景摘录（editorial 场景卡）；
+       编号用 CSS counter 自动 01/02/03，每楼羊皮纸容器内重置 */
+    [data-parchment] { counter-reset: ptscene; }
+    [data-parchment] .pt-scene {
+      counter-increment: ptscene;
+      display: flex; align-items: stretch; gap: 16px;
+      margin: 26px 4px 16px; padding: 13px 20px 14px 4px;
+      border-left: 4px solid var(--pt-accent);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 11%, rgba(0, 0, 0, 0.16)), color-mix(in srgb, var(--pt-accent) 4%, transparent) 70%, transparent);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+      animation: ptBannerIn 0.65s ease both;
+    }
+    [data-parchment] .pt-scene .no {
+      flex: 0 0 46px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 32px; font-weight: 400;
+      color: var(--pt-accent); opacity: 0.6;
+      border-right: 1px solid color-mix(in srgb, var(--pt-accent) 35%, transparent);
+    }
+    [data-parchment] .pt-scene .no::before {
+      content: counter(ptscene, decimal-leading-zero);
+    }
+    [data-parchment] .pt-scene .bd {
+      flex: 1; min-width: 0; display: block;
+    }
+    [data-parchment] .pt-scene .loc {
+      font-size: 19px; font-weight: 700; color: var(--pt-title);
+      letter-spacing: 2px; line-height: 1.4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--pt-accent) 30%, transparent);
+    }
+    [data-parchment] .pt-scene .meta {
+      display: flex; gap: 18px; flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px; letter-spacing: 1.5px;
+      color: var(--pt-accent2);
+    }
+    [data-parchment] .pt-scene .meta span { opacity: 0.95; }
+    [data-parchment] .pt-scene .ex {
+      margin-top: 9px;
+      font-size: 13px; color: var(--pt-text); opacity: 0.75;
+      line-height: 1.9; font-style: italic;
     }
 
     /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
