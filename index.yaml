@@ -5703,6 +5703,51 @@
       在编辑时运行: true
       最小深度: null
       最大深度: null
+    - 正则名称: 正文页签导航
+      id: e9ebe38a-7c59-460e-bab6-7cd3b880b701
+      启用: true
+      查找表达式: </content>
+      修剪掉: []
+      文件: 界面/正文页签导航
+      来源:
+        用户输入: false
+        AI输出: true
+      作用于:
+        仅格式显示: true
+        仅格式提示词: false
+      在编辑时运行: true
+      最小深度: null
+      最大深度: null
+    - 正则名称: 章节头渲染
+      id: e9ebe38a-7c59-460e-bab6-7cd3b880b702
+      启用: true
+      查找表达式: /<章节>([\s\S]*?)<\/章节>/g
+      修剪掉: []
+      内容: <div class="pt-chapter"><span class="orn">✦</span><span class="nm">$1</span><span class="orn">✦</span></div>
+      来源:
+        用户输入: false
+        AI输出: true
+      作用于:
+        仅格式显示: true
+        仅格式提示词: false
+      在编辑时运行: true
+      最小深度: null
+      最大深度: null
+    - 正则名称: 地点横幅渲染
+      id: e9ebe38a-7c59-460e-bab6-7cd3b880b703
+      启用: true
+      查找表达式: /<地点>([\s\S]*?)<\/地点>/g
+      修剪掉: []
+      内容: <div class="pt-banner"><div class="fl">· · ❖ · ·</div><div class="nm">⚓ $1</div></div>
+      来源:
+        用户输入: false
+        AI输出: true
+      作用于:
+        仅格式显示: true
+        仅格式提示词: false
+      在编辑时运行: true
+      最小深度: null
+      最大深度: null
     - 正则名称: 正文美化（暗色）
       id: e9ebe38a-7c59-460e-bab6-7cd3b880b66a
       启用: true
