@@ -435,54 +435,59 @@ body { background:#12100c; padding:20px 12px 60px; }
     }
 
     /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
-       设计：中央地名 + 两侧装饰线从中心向外交错展开 + ❖ 徽记旋入 + 字距收拢 */
+       设计：卷轴段带——半透明暗底 + 上下金线（两端淡出）+ 左右菱形端饰 + 中央发光地名；
+       动画：带体从中央展开 → 地名模糊浮现/字距收拢 → 端饰点亮 */
     [data-parchment] .pt-banner {
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-      margin: 26px 0 10px;
-      animation: ptBannerIn 1.1s ease both;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      margin: 30px 8px 14px; padding: 15px 24px;
+      background:
+        linear-gradient(90deg, transparent, var(--pt-accent) 10%, var(--pt-accent) 90%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, var(--pt-accent) 10%, var(--pt-accent) 90%, transparent) bottom / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, color-mix(in srgb, var(--pt-accent) 13%, rgba(0, 0, 0, 0.20)) 14%, color-mix(in srgb, var(--pt-accent) 17%, rgba(0, 0, 0, 0.26)) 50%, color-mix(in srgb, var(--pt-accent) 13%, rgba(0, 0, 0, 0.20)) 86%, transparent);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      animation: ptBannerIn 0.9s ease both;
     }
     [data-parchment] .pt-banner::before,
     [data-parchment] .pt-banner::after {
-      content: ''; flex: 0 1 170px; height: 1px; opacity: .8;
-      animation: ptLineIn 1s 0.15s ease both;
+      content: '◆'; position: absolute; top: 50%;
+      width: 10px; height: 10px; margin-top: -5px;
+      font-size: 9px; line-height: 10px; text-align: center;
+      color: var(--pt-accent);
+      text-shadow: 0 0 9px color-mix(in srgb, var(--pt-accent) 70%, transparent);
+      transform: rotate(45deg);
+      animation: ptBannerGem 0.8s 0.45s ease both;
     }
-    [data-parchment] .pt-banner::before {
-      background: linear-gradient(90deg, transparent, var(--pt-accent));
-      transform-origin: right center;
-    }
-    [data-parchment] .pt-banner::after {
-      background: linear-gradient(90deg, var(--pt-accent), transparent);
-      transform-origin: left center;
-    }
+    [data-parchment] .pt-banner::before { left: -5px; }
+    [data-parchment] .pt-banner::after { right: -5px; }
     [data-parchment] .pt-banner .nm {
-      display: inline-flex; align-items: center; gap: 9px;
-      font-size: 15px; color: var(--pt-title); font-weight: 600;
-      white-space: nowrap;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--pt-accent) 35%, transparent);
-      animation: ptBannerName 1.25s ease both;
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 17px; font-weight: 700; color: var(--pt-title);
+      letter-spacing: 6px; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 20px color-mix(in srgb, var(--pt-accent) 45%, transparent);
+      animation: ptBannerName 1.2s 0.15s ease both;
     }
     [data-parchment] .pt-banner .nm::before,
     [data-parchment] .pt-banner .nm::after {
-      font-size: 10px; color: var(--pt-accent2);
-      animation: ptBannerGem 1.15s 0.1s ease both;
+      content: ''; flex: 0 0 26px; height: 1px;
     }
-    [data-parchment] .pt-banner .nm::before { content: '❖'; }
-    [data-parchment] .pt-banner .nm::after { content: '❖'; }
+    [data-parchment] .pt-banner .nm::before {
+      background: linear-gradient(90deg, transparent, var(--pt-accent));
+    }
+    [data-parchment] .pt-banner .nm::after {
+      background: linear-gradient(90deg, var(--pt-accent), transparent);
+    }
     @keyframes ptBannerIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    @keyframes ptLineIn {
-      0% { transform: scaleX(0); }
-      100% { transform: scaleX(1); }
+      0% { opacity: 0; transform: scaleX(0.55); }
+      100% { opacity: 1; transform: none; }
     }
     @keyframes ptBannerName {
-      0% { opacity: 0; letter-spacing: 12px; filter: blur(2px); }
-      100% { opacity: 1; letter-spacing: 5px; filter: none; }
+      0% { opacity: 0; letter-spacing: 15px; filter: blur(3px); }
+      100% { opacity: 1; letter-spacing: 6px; filter: none; }
     }
     @keyframes ptBannerGem {
-      0% { opacity: 0; transform: rotate(180deg) scale(0.4); }
-      100% { opacity: 0.9; transform: none; }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
   </style>
 
@@ -1095,54 +1100,59 @@ function triggerSlash(cmd){
     }
 
     /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
-       设计：中央地名 + 两侧装饰线从中心向外交错展开 + ❖ 徽记旋入 + 字距收拢 */
+       设计：卷轴段带——半透明暗底 + 上下金线（两端淡出）+ 左右菱形端饰 + 中央发光地名；
+       动画：带体从中央展开 → 地名模糊浮现/字距收拢 → 端饰点亮 */
     [data-parchment] .pt-banner {
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-      margin: 26px 0 10px;
-      animation: ptBannerIn 1.1s ease both;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      margin: 30px 8px 14px; padding: 15px 24px;
+      background:
+        linear-gradient(90deg, transparent, var(--pt-accent) 10%, var(--pt-accent) 90%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, var(--pt-accent) 10%, var(--pt-accent) 90%, transparent) bottom / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, color-mix(in srgb, var(--pt-accent) 13%, rgba(0, 0, 0, 0.20)) 14%, color-mix(in srgb, var(--pt-accent) 17%, rgba(0, 0, 0, 0.26)) 50%, color-mix(in srgb, var(--pt-accent) 13%, rgba(0, 0, 0, 0.20)) 86%, transparent);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      animation: ptBannerIn 0.9s ease both;
     }
     [data-parchment] .pt-banner::before,
     [data-parchment] .pt-banner::after {
-      content: ''; flex: 0 1 170px; height: 1px; opacity: .8;
-      animation: ptLineIn 1s 0.15s ease both;
+      content: '◆'; position: absolute; top: 50%;
+      width: 10px; height: 10px; margin-top: -5px;
+      font-size: 9px; line-height: 10px; text-align: center;
+      color: var(--pt-accent);
+      text-shadow: 0 0 9px color-mix(in srgb, var(--pt-accent) 70%, transparent);
+      transform: rotate(45deg);
+      animation: ptBannerGem 0.8s 0.45s ease both;
     }
-    [data-parchment] .pt-banner::before {
-      background: linear-gradient(90deg, transparent, var(--pt-accent));
-      transform-origin: right center;
-    }
-    [data-parchment] .pt-banner::after {
-      background: linear-gradient(90deg, var(--pt-accent), transparent);
-      transform-origin: left center;
-    }
+    [data-parchment] .pt-banner::before { left: -5px; }
+    [data-parchment] .pt-banner::after { right: -5px; }
     [data-parchment] .pt-banner .nm {
-      display: inline-flex; align-items: center; gap: 9px;
-      font-size: 15px; color: var(--pt-title); font-weight: 600;
-      white-space: nowrap;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--pt-accent) 35%, transparent);
-      animation: ptBannerName 1.25s ease both;
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 17px; font-weight: 700; color: var(--pt-title);
+      letter-spacing: 6px; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 20px color-mix(in srgb, var(--pt-accent) 45%, transparent);
+      animation: ptBannerName 1.2s 0.15s ease both;
     }
     [data-parchment] .pt-banner .nm::before,
     [data-parchment] .pt-banner .nm::after {
-      font-size: 10px; color: var(--pt-accent2);
-      animation: ptBannerGem 1.15s 0.1s ease both;
+      content: ''; flex: 0 0 26px; height: 1px;
     }
-    [data-parchment] .pt-banner .nm::before { content: '❖'; }
-    [data-parchment] .pt-banner .nm::after { content: '❖'; }
+    [data-parchment] .pt-banner .nm::before {
+      background: linear-gradient(90deg, transparent, var(--pt-accent));
+    }
+    [data-parchment] .pt-banner .nm::after {
+      background: linear-gradient(90deg, var(--pt-accent), transparent);
+    }
     @keyframes ptBannerIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    @keyframes ptLineIn {
-      0% { transform: scaleX(0); }
-      100% { transform: scaleX(1); }
+      0% { opacity: 0; transform: scaleX(0.55); }
+      100% { opacity: 1; transform: none; }
     }
     @keyframes ptBannerName {
-      0% { opacity: 0; letter-spacing: 12px; filter: blur(2px); }
-      100% { opacity: 1; letter-spacing: 5px; filter: none; }
+      0% { opacity: 0; letter-spacing: 15px; filter: blur(3px); }
+      100% { opacity: 1; letter-spacing: 6px; filter: none; }
     }
     @keyframes ptBannerGem {
-      0% { opacity: 0; transform: rotate(180deg) scale(0.4); }
-      100% { opacity: 0.9; transform: none; }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
   </style>
 
