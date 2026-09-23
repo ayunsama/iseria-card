@@ -168,7 +168,6 @@ body { background:#12100c; padding:20px 12px 60px; }
     white-space: pre-line;
   ">
     <div class="pt-chapter"><span class="orn">✦</span><span class="nm">第一章 · 边境的钟声</span><span class="orn">✦</span></div>
-<div class="pt-banner"><div class="nm">塔伦镇</div></div>
 <div class="pt-scene"><div class="no"></div><div class="bd"><div class="loc">塔伦镇·中央广场</div><div class="meta"><span>— 时 清晨</span><span>◇ 境 平静</span></div><div class="ex">晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。</div></div></div>
 晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。你把斗篷裹紧了些，沿着通往广场的缓坡向上走去。
 
@@ -488,50 +487,6 @@ body { background:#12100c; padding:20px 12px 60px; }
       line-height: 1.9; font-style: italic;
     }
 
-    /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
-       设计：场景卡——左竖条 + 眉行小标签 + 大字地名 + 右下角锚徽水印（editorial 排版风）；
-       动画：卡片自左滑入，地名随后浮现 */
-    [data-parchment] .pt-banner {
-      position: relative;
-      display: block;
-      margin: 26px 4px 16px;
-      padding: 14px 56px 15px 20px;
-      border-left: 4px solid var(--pt-accent);
-      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 11%, rgba(0, 0, 0, 0.16)), color-mix(in srgb, var(--pt-accent) 4%, transparent) 70%, transparent);
-      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
-      overflow: hidden;
-      animation: ptBannerIn 0.65s ease both;
-    }
-    [data-parchment] .pt-banner::after {
-      content: '⚓';
-      position: absolute; right: 12px; bottom: -8px;
-      font-size: 44px; line-height: 1;
-      color: var(--pt-accent); opacity: 0.13;
-      pointer-events: none;
-    }
-    [data-parchment] .pt-banner .nm {
-      display: block;
-      font-size: 20px; font-weight: 700; color: var(--pt-title);
-      letter-spacing: 3px; line-height: 1.45;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--pt-accent) 30%, transparent);
-      animation: ptBannerName 0.8s 0.1s ease both;
-    }
-    [data-parchment] .pt-banner .nm::before {
-      content: '▸ 当前位置';
-      display: block;
-      font-size: 11px; font-weight: 400; letter-spacing: 5px;
-      color: var(--pt-accent2); opacity: 0.9;
-      margin-bottom: 6px;
-      text-shadow: none;
-    }
-    @keyframes ptBannerIn {
-      0% { opacity: 0; transform: translateX(-16px); }
-      100% { opacity: 1; transform: none; }
-    }
-    @keyframes ptBannerName {
-      0% { opacity: 0; transform: translateX(10px); }
-      100% { opacity: 1; transform: none; }
-    }
   </style>
 
   <script>
@@ -876,8 +831,7 @@ function triggerSlash(cmd){
     letter-spacing: 0.04em;
     white-space: pre-line;
   ">
-    <div class="pt-banner"><div class="nm">坎特伯里 · 王都</div></div>
-三天后的王都，与你记忆中的模样截然不同。
+    三天后的王都，与你记忆中的模样截然不同。
 
 街道上满是披甲的士兵，粮车的辙印碾过石板路，一直延伸向城堡的山坡。四王储的王选僵局像一张拉满的弓，把整座城市绷得喘不过气。
 
@@ -1195,50 +1149,6 @@ function triggerSlash(cmd){
       line-height: 1.9; font-style: italic;
     }
 
-    /* ===== 正文渲染器：地点横幅（<地点>xxx</地点> → .pt-banner） =====
-       设计：场景卡——左竖条 + 眉行小标签 + 大字地名 + 右下角锚徽水印（editorial 排版风）；
-       动画：卡片自左滑入，地名随后浮现 */
-    [data-parchment] .pt-banner {
-      position: relative;
-      display: block;
-      margin: 26px 4px 16px;
-      padding: 14px 56px 15px 20px;
-      border-left: 4px solid var(--pt-accent);
-      background: linear-gradient(90deg, color-mix(in srgb, var(--pt-accent) 11%, rgba(0, 0, 0, 0.16)), color-mix(in srgb, var(--pt-accent) 4%, transparent) 70%, transparent);
-      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
-      overflow: hidden;
-      animation: ptBannerIn 0.65s ease both;
-    }
-    [data-parchment] .pt-banner::after {
-      content: '⚓';
-      position: absolute; right: 12px; bottom: -8px;
-      font-size: 44px; line-height: 1;
-      color: var(--pt-accent); opacity: 0.13;
-      pointer-events: none;
-    }
-    [data-parchment] .pt-banner .nm {
-      display: block;
-      font-size: 20px; font-weight: 700; color: var(--pt-title);
-      letter-spacing: 3px; line-height: 1.45;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--pt-accent) 30%, transparent);
-      animation: ptBannerName 0.8s 0.1s ease both;
-    }
-    [data-parchment] .pt-banner .nm::before {
-      content: '▸ 当前位置';
-      display: block;
-      font-size: 11px; font-weight: 400; letter-spacing: 5px;
-      color: var(--pt-accent2); opacity: 0.9;
-      margin-bottom: 6px;
-      text-shadow: none;
-    }
-    @keyframes ptBannerIn {
-      0% { opacity: 0; transform: translateX(-16px); }
-      100% { opacity: 1; transform: none; }
-    }
-    @keyframes ptBannerName {
-      0% { opacity: 0; transform: translateX(10px); }
-      100% { opacity: 1; transform: none; }
-    }
   </style>
 
   <script>

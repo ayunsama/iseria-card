@@ -8,7 +8,6 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 beautify = open(os.path.join(DIR, '界面/正文美化（暗色）.md'), encoding='utf-8').read()
 
 MOCK_BODY_1 = '''<div class="pt-chapter"><span class="orn">✦</span><span class="nm">第一章 · 边境的钟声</span><span class="orn">✦</span></div>
-<div class="pt-banner"><div class="nm">塔伦镇</div></div>
 <div class="pt-scene"><div class="no"></div><div class="bd"><div class="loc">塔伦镇·中央广场</div><div class="meta"><span>— 时 清晨</span><span>◇ 境 平静</span></div><div class="ex">晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。</div></div></div>
 晨雾还未散尽，塔伦镇的青石街道上只有零星的脚步声。你把斗篷裹紧了些，沿着通往广场的缓坡向上走去。
 
@@ -18,8 +17,7 @@ MOCK_BODY_1 = '''<div class="pt-chapter"><span class="orn">✦</span><span class
 
 广场中央的告示板前围了几个冒险者。一张新的悬赏令贴在最显眼的位置——墨迹未干，盖着公会的火漆印。你挤近了些，看清了上面的内容。'''
 
-MOCK_BODY_2 = '''<div class="pt-banner"><div class="nm">坎特伯里 · 王都</div></div>
-三天后的王都，与你记忆中的模样截然不同。
+MOCK_BODY_2 = '''三天后的王都，与你记忆中的模样截然不同。
 
 街道上满是披甲的士兵，粮车的辙印碾过石板路，一直延伸向城堡的山坡。四王储的王选僵局像一张拉满的弓，把整座城市绷得喘不过气。
 
