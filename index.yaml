@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://testingcf.jsdelivr.net/gh/StageDog/tavern_sync/dist/schema/character.zh.json
 # 伊瑟利亚大陆3.3 - 由 src/参考角色卡/伊瑟利亚大陆3.3.json 拆分而来（崇樱学园式源码布局）
 头像: null
-版本: "3.42"
+版本: "3.5"
 作者: ""
 备注: ""
 第一条消息:
