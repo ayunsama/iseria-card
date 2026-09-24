@@ -16,9 +16,9 @@
 // ============================================================
 
 // ---- 读取变量 ----
-const _W = getvar('stat_data.世界', { defaults: {} });
-const _主角 = getvar('stat_data.主角', { defaults: {} });
-const _同伴 = getvar('stat_data.同伴', { defaults: {} });
+var _W = getvar('stat_data.世界', { defaults: {} });
+var _主角 = getvar('stat_data.主角', { defaults: {} });
+var _同伴 = getvar('stat_data.同伴', { defaults: {} });
 
 // 传说级门槛：总等级 ≥ 17（对齐 升级代码 RANK_LEVELS：17-20 传说）
 const _LEGEND_LV = 17;

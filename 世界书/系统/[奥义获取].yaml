@@ -16,9 +16,9 @@
 // ============================================================
 
 // ---- 读取变量 ----
-const _W = getvar('stat_data.世界', { defaults: {} });
-const _主角 = getvar('stat_data.主角', { defaults: {} });
-const _同伴 = getvar('stat_data.同伴', { defaults: {} });
+var _W = getvar('stat_data.世界', { defaults: {} });
+var _主角 = getvar('stat_data.主角', { defaults: {} });
+var _同伴 = getvar('stat_data.同伴', { defaults: {} });
 
 // 史诗级门槛：总等级 ≥ 13（对齐 升级代码 RANK_LEVELS：13-16 史诗）
 const _EPIC_LV = 13;
