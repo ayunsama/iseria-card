@@ -22,7 +22,7 @@ import zlib
 DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PNG = os.path.join(DIR, "伊瑟利亚大陆.json.png")
 BASE_IMAGE = os.path.join(DIR, "卡面底图.png")   # 复用底图图像数据（原图不动）
-TARGET = os.path.join(DIR, "伊瑟利亚大陆3.5.png")
+TARGET = os.path.join(DIR, "伊瑟利亚大陆3.6.png")
 
 
 def read_chunks(path):
