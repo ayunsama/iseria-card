@@ -15,21 +15,21 @@
 function formatInventory(inv) {
   if (!inv || Object.keys(inv).length === 0) return '    空\n';
   let result = '';
-  for (const [name, item] of Object.entries(inv)) {
+  for (var [name, item] of Object.entries(inv)) {
     let line = `    - ${name}`;
     let details = [];
     if (item.物品大类 && item.物品大类 !== '一般物品') details.push(`大类:${item.物品大类}`);
     if (item.品阶 && item.品阶 !== '普通') details.push(`品阶:${item.品阶}`);
     if (item.数量 != null && item.数量 !== 1) details.push(`×${item.数量}`);
     if (item.装备位 && item.装备位 !== '无') details.push(`装备位:${item.装备位}`);
-    const bp = item.面板效果;
+    var bp = item.面板效果;
     if (bp) {
-      const arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');
+      var arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');
       if (arr.length) details.push(`属性:${arr.map(([k, v]) => `${k}:${v}`).join(', ')}`);
     }
-    const aff = item.附加词条;
+    var aff = item.附加词条;
     if (aff) {
-      const arr = Object.entries(aff).filter(([k, v]) => v != null && v !== '');
+      var arr = Object.entries(aff).filter(([k, v]) => v != null && v !== '');
       if (arr.length) details.push(`词条:${arr.map(([k, v]) => `${k}:${v}`).join('; ')}`);
     }
     if (item.其它说明) details.push(`说明:${item.其它说明}`);
@@ -42,7 +42,7 @@ function formatInventory(inv) {
 // ---- 精简 Record 输出：{k:v, k2:v2} → "k:v, k2:v2" ----
 function fmtRec(rec, sep) {
   if (!rec) return '-';
-  const arr = Object.entries(rec).filter(([k, v]) => v != null && v !== '' && v !== 0);
+  var arr = Object.entries(rec).filter(([k, v]) => v != null && v !== '' && v !== 0);
   if (!arr.length) return '-';
   return arr.map(([k, v]) => `${k}:${v}`).join(sep || ', ');
 }
@@ -57,7 +57,7 @@ function _eraDate(s) {
   return { y: parseInt(m[1], 10), mo: parseInt(m[2] || 1, 10), d: parseInt(m[3] || 1, 10) };
 }
 function eraAge(birthStr, nowStr) {
-  const b = _eraDate(birthStr), n = _eraDate(nowStr);
+  var b = _eraDate(birthStr), n = _eraDate(nowStr);
   if (!b || !n) return null;
   let age = n.y - b.y;
   if (n.mo < b.mo || (n.mo === b.mo && n.d < b.d)) age -= 1;
@@ -113,8 +113,8 @@ var tkeys = Object.keys(tlog).sort().reverse();
 var _show = _fullFlag ? tkeys : tkeys.slice(0, 5);
 if (_show.length === 0) { print('    暂无\n'); }
 else {
-  for (const tk of _show) {
-    const te = tlog[tk] || {};
+  for (var tk of _show) {
+    var te = tlog[tk] || {};
     let tl = '    - ' + (te.时间 || tk) + ' [' + (te.类型 || '其他') + ']';
     if (te.金额) tl += ' ' + (te.金额 > 0 ? '+' : '') + te.金额 + (te.类型 === '经验获取' ? 'EXP' : '铜盾');
     if (te.物品) tl += ' ' + te.物品 + (te.数量 ? '×' + te.数量 : '');
@@ -133,8 +133,8 @@ var newsKeys = Object.keys(news)
   .slice(-5);   // Object.keys 按插入顺序（后插入=最新）
 if (newsKeys.length === 0) { print('    暂无\n'); }
 else {
-  for (const nt of newsKeys) {
-    const nd = news[nt];
+  for (var nt of newsKeys) {
+    var nd = news[nt];
     print(`    - ${nt}${nd?.日期 ? ` (${nd.日期})` : ''}${nd?.重要性 ? ` [重要性:${nd.重要性}]` : ''}\n`);
     if (nd?.内容) print(`      内容: ${nd.内容}\n`);
     if (nd?.相关地点) print(`      相关地点: ${nd.相关地点}\n`);
@@ -172,13 +172,13 @@ else {
 <%
 var statuses = V.主角.基础状态?.自身状态 || {};
 if (Object.keys(statuses).length === 0) { print('      无\n'); }
-else { for (const [sn, sd] of Object.entries(statuses)) print(`      - ${sn}${sd.描述 ? `：${sd.描述}` : ''}\n`); }
+else { for (var [sn, sd] of Object.entries(statuses)) print(`      - ${sn}${sd.描述 ? `：${sd.描述}` : ''}\n`); }
 %>
   职业信息:
 <%
 var jobs = V.主角.基础状态?.职业信息 || {};
 if (Object.keys(jobs).length === 0) { print('    无职业\n'); }
-else { for (const [jn, jd] of Object.entries(jobs)) print(`    - ${jn}（Lv.${jd.等级 ?? 1}${jd.技能点 ? `，剩余技能点 ${jd.技能点}` : ''}）\n`); }
+else { for (var [jn, jd] of Object.entries(jobs)) print(`    - ${jn}（Lv.${jd.等级 ?? 1}${jd.技能点 ? `，剩余技能点 ${jd.技能点}` : ''}）\n`); }
 %>
   资产与能力:
     货币: <%= V.主角.资产与能力?.货币 ?? 0 %>铜盾
@@ -186,16 +186,16 @@ else { for (const [jn, jd] of Object.entries(jobs)) print(`    - ${jn}（Lv.${jd
 <%
 var equip = V.主角.资产与能力?.装备栏 || {};
 var slotNames = ['头部','颈部','躯干','腿部','双手'];
-for (const slot of slotNames) {
-  const eq = equip[slot];
+for (var slot of slotNames) {
+  var eq = equip[slot];
   if (eq && eq.物品名) {
     let line = `      ${slot}: ${eq.物品名}${eq.品阶 && eq.品阶 !== '普通' ? ` [${eq.品阶}]` : ''}`;
-    const bp = eq.面板效果;
+    var bp = eq.面板效果;
     if (bp) {
-      const arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');
+      var arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');
       if (arr.length) line += `（属性:${arr.map(([k, v]) => `${k}:${v}`).join(', ')}）`;
     }
-    const tc = eq.附加词条 && typeof eq.附加词条 === 'object' ? Object.values(eq.附加词条).filter(v => v).join('；') : '';
+    var tc = eq.附加词条 && typeof eq.附加词条 === 'object' ? Object.values(eq.附加词条).filter(v => v).join('；') : '';
     if (tc) line += ` 词条:${tc}`;
     if (eq.特别机制) line += ` 特别机制:${eq.特别机制}`;
     print(line + '\n');
@@ -210,52 +210,52 @@ for (const slot of slotNames) {
 <%
 var skills = V.主角.资产与能力?.角色技能 || {};
 if (Object.keys(skills).length === 0) { print('      无\n'); }
-else { for (const [sn2, sd2] of Object.entries(skills)) print(`      - ${sn2}（Lv.${sd2.等级 ?? 0}）${sd2.描述 ? `：${sd2.描述}` : ''}\n`); }
+else { for (var [sn2, sd2] of Object.entries(skills)) print(`      - ${sn2}（Lv.${sd2.等级 ?? 0}）${sd2.描述 ? `：${sd2.描述}` : ''}\n`); }
 %>
     魔法栏:
 <%
 var magics = V.主角.资产与能力?.魔法栏 || {};
 if (Object.keys(magics).length === 0) { print('      无\n'); }
-else { for (const [mn, md] of Object.entries(magics)) print(`      - ${mn}（Lv.${md.等级 ?? 0}${md.消耗MP ? `，消耗MP ${md.消耗MP}` : ''}）${md.描述 ? `：${md.描述}` : ''}\n`); }
+else { for (var [mn, md] of Object.entries(magics)) print(`      - ${mn}（Lv.${md.等级 ?? 0}${md.消耗MP ? `，消耗MP ${md.消耗MP}` : ''}）${md.描述 ? `：${md.描述}` : ''}\n`); }
 %>
     神术栏:
 <%
 var divines = V.主角.资产与能力?.神术栏 || {};
 if (Object.keys(divines).length === 0) { print('      无\n'); }
-else { for (const [dn, dd] of Object.entries(divines)) print(`      - ${dn}（Lv.${dd.等级 ?? 0}${dd.消耗MP ? `，消耗MP ${dd.消耗MP}` : ''}）${dd.描述 ? `：${dd.描述}` : ''}\n`); }
+else { for (var [dn, dd] of Object.entries(divines)) print(`      - ${dn}（Lv.${dd.等级 ?? 0}${dd.消耗MP ? `，消耗MP ${dd.消耗MP}` : ''}）${dd.描述 ? `：${dd.描述}` : ''}\n`); }
 %>
     权能:
 <%
 var powers = V.主角.资产与能力?.权能 || {};
 if (Object.keys(powers).length === 0) { print('      无\n'); }
-else { for (const [pn, pd] of Object.entries(powers)) print(`      - ${pn}${pd.描述 ? `：${pd.描述}` : ''}\n`); }
+else { for (var [pn, pd] of Object.entries(powers)) print(`      - ${pn}${pd.描述 ? `：${pd.描述}` : ''}\n`); }
 %>
     奥义:
 <%
 var ougis = V.主角.资产与能力?.奥义 || {};
 if (Object.keys(ougis).length === 0) { print('      无\n'); }
-else { for (const [on, od] of Object.entries(ougis)) print(`      - ${on}${od.消耗SP ? `（消耗SP ${od.消耗SP}）` : ''}${od.消耗MP ? `（消耗MP ${od.消耗MP}）` : ''}${od.描述 ? `：${od.描述}` : ''}\n`); }
+else { for (var [on, od] of Object.entries(ougis)) print(`      - ${on}${od.消耗SP ? `（消耗SP ${od.消耗SP}）` : ''}${od.消耗MP ? `（消耗MP ${od.消耗MP}）` : ''}${od.描述 ? `：${od.描述}` : ''}\n`); }
 %>
   加护:
 <%
 var bless = V.主角.资产与能力?.加护 || {};
 if (Object.keys(bless).length === 0) { print('    无加护\n'); }
-else { for (const [bn, bd] of Object.entries(bless)) print(`    - ${bn}${bd.描述 ? `：${bd.描述}` : ''}\n`); }
+else { for (var [bn, bd] of Object.entries(bless)) print(`    - ${bn}${bd.描述 ? `：${bd.描述}` : ''}\n`); }
 %>
   任务:
 <%
 var quests = V.主角.任务 || {};
 // 已完成/已交付的任务直接清除（不进入上下文）；数据保留，仅输出去重省 token
 var activeQuests = Object.entries(quests).filter(([, qd]) => {
-  const st = String(qd?.状态 || '');
+  var st = String(qd?.状态 || '');
   return !/(已完成|已结束|完成|成功|已交付|已结清)/.test(st);
 });
 if (activeQuests.length === 0) { print('    无\n'); }
 else {
-  for (const [qn, qd] of activeQuests) {
+  for (var [qn, qd] of activeQuests) {
     let qline = `    - ${qn}`;
     if (qd.状态) qline += ` [${qd.状态}]`;
-    const qmeta = [];
+    var qmeta = [];
     if (qd.等级) qmeta.push(qd.等级);
     if (qd.类型) qmeta.push(qd.类型);
     if (qmeta.length) qline += `（${qmeta.join('·')}）`;
@@ -271,10 +271,10 @@ else {
 <%
 var comps = V.同伴 || {};
 if (Object.keys(comps).length === 0) { print('  无\n'); }
-for (const [name, comp] of Object.entries(comps)) {
+for (var [name, comp] of Object.entries(comps)) {
   print(`  ${name}:\n`);
   // 出生年月日固定；年龄按当前日期自动计算（不经 AI 改写）
-  const _ageNow = comp.出生年月日 ? eraAge(comp.出生年月日, V.世界?.日期) : null;
+  var _ageNow = comp.出生年月日 ? eraAge(comp.出生年月日, V.世界?.日期) : null;
   if (comp.出生年月日) print(`    出生年月日: ${comp.出生年月日} | 年龄: ${_ageNow !== null && _ageNow !== undefined ? _ageNow + '岁' : '（日期未知，无法计算）'}（按当前日期自动计算，禁止手动改写）\n`);
   else if (comp.年龄) print(`    年龄: ${comp.年龄}岁\n`);
   print(`    种族: ${comp.种族 || '-'} | 所属势力: ${comp.所属势力 || '-'} | 身份: ${comp.身份 || '-'} | 当前位置: ${comp.当前位置 || '-'}\n`);
@@ -284,19 +284,19 @@ for (const [name, comp] of Object.entries(comps)) {
   print(`    基础状态: HP ${_.get(comp, '基础状态.HP.当前', 0)}/${_.get(comp, '基础状态.HP.最大', 0)} | MP ${_.get(comp, '基础状态.MP.当前', 0)}/${_.get(comp, '基础状态.MP.最大', 0)} | SP ${_.get(comp, '基础状态.SP.当前', 0)}/${_.get(comp, '基础状态.SP.最大', 0)}\n`);
   print(`    总等级: ${_.get(comp, '基础状态.总等级', 1)} | 冒险者等级: ${_.get(comp, '基础状态.冒险者等级', 'F')} | 待分配职业等级: ${_.get(comp, '基础状态.待分配职业等级', 0)} | 经验: ${_.get(comp, '基础状态.经验值.当前', 0)}/${_.get(comp, '基础状态.经验值.升级所需', 100)}\n`);
   // ★ 同伴装备栏（含面板效果，AI 可见同伴装备加成）
-  const cequip = comp.装备栏 || {};
-  const cslots = ['头部','颈部','躯干','腿部','双手'];
+  var cequip = comp.装备栏 || {};
+  var cslots = ['头部','颈部','躯干','腿部','双手'];
   print(`    装备栏:\n`);
-  for (const cs of cslots) {
-    const ce = cequip[cs];
+  for (var cs of cslots) {
+    var ce = cequip[cs];
     if (ce && ce.物品名) {
       let cline = `      ${cs}: ${ce.物品名}${ce.品阶 && ce.品阶 !== '普通' ? ` [${ce.品阶}]` : ''}`;
-      const cbp = ce.面板效果;
+      var cbp = ce.面板效果;
       if (cbp) {
-        const carr = Object.entries(cbp).filter(([k, v]) => v != null && v !== '');
+        var carr = Object.entries(cbp).filter(([k, v]) => v != null && v !== '');
         if (carr.length) cline += `（属性:${carr.map(([k, v]) => `${k}:${v}`).join(', ')}）`;
       }
-      const ctc = ce.附加词条 && typeof ce.附加词条 === 'object' ? Object.values(ce.附加词条).filter(v => v).join('；') : '';
+      var ctc = ce.附加词条 && typeof ce.附加词条 === 'object' ? Object.values(ce.附加词条).filter(v => v).join('；') : '';
       if (ctc) cline += ` 词条:${ctc}`;
       if (ce.特别机制) cline += ` 特别机制:${ce.特别机制}`;
       print(cline + '\n');
@@ -304,17 +304,17 @@ for (const [name, comp] of Object.entries(comps)) {
       print(`      ${cs}: — 空 —\n`);
     }
   }
-  const cjobs = _.get(comp, '基础状态.职业信息', {});
+  var cjobs = _.get(comp, '基础状态.职业信息', {});
   if (Object.keys(cjobs).length) print(`    职业信息: ${Object.entries(cjobs).map(([j, d]) => `${j}（Lv.${d.等级 ?? 1}${d.技能点 ? `，技能点${d.技能点}` : ''}）`).join('; ')}\n`);
-  const cskills = comp.技能 || {};
+  var cskills = comp.技能 || {};
   if (Object.keys(cskills).length) {
     print(`    技能:\n`);
-    for (const [s, d] of Object.entries(cskills)) print(`      - ${s}${d.描述 ? `：${d.描述}` : ''}\n`);
+    for (var [s, d] of Object.entries(cskills)) print(`      - ${s}${d.描述 ? `：${d.描述}` : ''}\n`);
   }
-  const cbuffs = _.get(comp, '基础状态.自身状态', {});
+  var cbuffs = _.get(comp, '基础状态.自身状态', {});
   if (Object.keys(cbuffs).length) {
     print(`    自身状态:\n`);
-    for (const [b, d] of Object.entries(cbuffs)) print(`      - ${b}${d.描述 ? `：${d.描述}` : ''}\n`);
+    for (var [b, d] of Object.entries(cbuffs)) print(`      - ${b}${d.描述 ? `：${d.描述}` : ''}\n`);
   }
   if (comp.外貌) print(`    外貌: ${comp.外貌}\n`);
   if (comp.性格) print(`    性格: ${comp.性格}\n`);
@@ -322,15 +322,15 @@ for (const [name, comp] of Object.entries(comps)) {
   if (comp.心里话) print(`    心里话: ${comp.心里话}\n`);
   print(`    物品栏:\n`);
   print(formatInventory(comp.物品栏));
-  const _cpowers = _.get(comp, '权能', {});
+  var _cpowers = _.get(comp, '权能', {});
   if (_cpowers && Object.keys(_cpowers).length) {
     print(`    权能:\n`);
-    for (const [pn, pd] of Object.entries(_cpowers)) print(`      - ${pn}${pd?.描述 ? `：${pd.描述}` : ''}\n`);
+    for (var [pn, pd] of Object.entries(_cpowers)) print(`      - ${pn}${pd?.描述 ? `：${pd.描述}` : ''}\n`);
   }
-  const _cougis = _.get(comp, '奥义', {});
+  var _cougis = _.get(comp, '奥义', {});
   if (_cougis && Object.keys(_cougis).length) {
     print(`    奥义:\n`);
-    for (const [on, od] of Object.entries(_cougis)) print(`      - ${on}${od?.消耗SP ? `（消耗SP ${od.消耗SP}）` : ''}${od?.消耗MP ? `（消耗MP ${od.消耗MP}）` : ''}${od?.描述 ? `：${od.描述}` : ''}\n`);
+    for (var [on, od] of Object.entries(_cougis)) print(`      - ${on}${od?.消耗SP ? `（消耗SP ${od.消耗SP}）` : ''}${od?.消耗MP ? `（消耗MP ${od.消耗MP}）` : ''}${od?.描述 ? `：${od.描述}` : ''}\n`);
   }
   print('\n');
 }
@@ -341,13 +341,13 @@ for (const [name, comp] of Object.entries(comps)) {
 var summons = V.召唤物 || {};
 if (Object.keys(summons).length === 0) { print('  无\n'); }
 else {
-  for (const [sname, s] of Object.entries(summons)) {
+  for (var [sname, s] of Object.entries(summons)) {
     print(`  ${sname}:\n`);
     print(`    种族: ${s.种族 || '-'} | 等阶: ${s.等阶 || '普通'} | 等级: ${s.等级 ?? 1} | 防御值: ${s.防御值 ?? 10} | 移动速度: ${s.移动速度 ?? 0} | 先攻修正: ${s.先攻修正 ?? 0}\n`);
     print(`    基础属性: 力${_.get(s, '基础属性.力量', 10)} 敏${_.get(s, '基础属性.敏捷', 10)} 体${_.get(s, '基础属性.体质', 10)} 智${_.get(s, '基础属性.智力', 10)} 感${_.get(s, '基础属性.感知', 10)} 魅${_.get(s, '基础属性.魅力', 10)}\n`);
     print(`    基础状态: HP ${_.get(s, '基础状态.HP.当前', 0)}/${_.get(s, '基础状态.HP.最大', 0)} | MP ${_.get(s, '基础状态.MP.当前', 0)}/${_.get(s, '基础状态.MP.最大', 0)} | SP ${_.get(s, '基础状态.SP.当前', 0)}/${_.get(s, '基础状态.SP.最大', 0)}\n`);
-    if (_asArr(s.攻击).length) { const _atk = _asArr(s.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`); }
-    if (_asArr(s.能力).length) { const _ab = _asArr(s.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`); }
+    if (_asArr(s.攻击).length) { var _atk = _asArr(s.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`); }
+    if (_asArr(s.能力).length) { var _ab = _asArr(s.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`); }
     print(`    弱点: ${s.弱点 || '无'} | 抗性: ${s.抗性 || '无'} | 免疫: ${s.免疫 || '无'}\n`);
     print(`    召唤者: ${s.召唤者 || '主角'} | 持续时间: ${s.持续时间 || '-'} | 状态: ${s.状态 || '-'}\n`);
     if (s.外貌) print(`    外貌: ${s.外貌}\n`);
@@ -360,14 +360,14 @@ else {
 var beasts = V.契约兽 || {};
 if (Object.keys(beasts).length === 0) { print('  无\n'); }
 else {
-  for (const [bname, b] of Object.entries(beasts)) {
+  for (var [bname, b] of Object.entries(beasts)) {
     print(`  ${bname}:\n`);
     print(`    种族: ${b.种族 || '-'} | 职业: ${b.职业 || '-'} | 契约主: ${b.契约主 || '-'} | 当前位置: ${b.当前位置 || '-'} | 等阶: ${b.等阶 || '普通'} | 等级: ${b.等级 ?? 1}\n`);
     print(`    体型: ${b.体型 || '中型'} | 元素属性: ${b.元素属性 || '无'} | 羁绊: ${b.羁绊 ?? 0} | 防御值: ${b.防御值 ?? 10} | 移动速度: ${b.移动速度 ?? 0} | 先攻修正: ${b.先攻修正 ?? 0} | 状态: ${b.状态 || '-'}\n`);
     print(`    基础属性: 力${_.get(b, '基础属性.力量', 10)} 敏${_.get(b, '基础属性.敏捷', 10)} 体${_.get(b, '基础属性.体质', 10)} 智${_.get(b, '基础属性.智力', 10)} 感${_.get(b, '基础属性.感知', 10)} 魅${_.get(b, '基础属性.魅力', 10)}\n`);
     print(`    基础状态: HP ${_.get(b, '基础状态.HP.当前', 0)}/${_.get(b, '基础状态.HP.最大', 0)} | MP ${_.get(b, '基础状态.MP.当前', 0)}/${_.get(b, '基础状态.MP.最大', 0)} | SP ${_.get(b, '基础状态.SP.当前', 0)}/${_.get(b, '基础状态.SP.最大', 0)} | 经验: ${_.get(b, '基础状态.经验值.当前', 0)}/${_.get(b, '基础状态.经验值.升级所需', 100)}\n`);
-    if (_asArr(b.攻击).length) { const _atk = _asArr(b.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`); }
-    if (_asArr(b.能力).length) { const _ab = _asArr(b.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`); }
+    if (_asArr(b.攻击).length) { var _atk = _asArr(b.攻击); print(`    攻击: ${_atk.map(a => `${a.名称 || a.n || '-'}(${a.类型 || '-'} | 命中${a.命中 ?? 0} | ${a.伤害 || '-'}${a.特效 ? ` | ${a.特效}` : ''})`).join('; ')}\n`); }
+    if (_asArr(b.能力).length) { var _ab = _asArr(b.能力); print(`    能力: ${_ab.map(c => `${c.名称 || c.n || '-'}(${c.描述 || '-'})`).join('; ')}\n`); }
     if (b.吐息) print(`    吐息: ${b.吐息.名称 || '-'}（元素:${b.吐息.元素 || '-'} | ${b.吐息.伤害骰 || '-'} | 范围:${b.吐息.范围 || '-'} | 冷却:${b.吐息.冷却 || '-'}）\n`);
     print(`    弱点: ${b.弱点 || '无'} | 抗性: ${b.抗性 || '无'} | 免疫: ${b.免疫 || '无'}\n`);
     if (b.外貌) print(`    外貌: ${b.外貌}\n`);
@@ -382,12 +382,12 @@ else {
 var npcs = V.主要NPC || {};
 if (Object.keys(npcs).length === 0) { print('  无\n'); }
 else {
-  for (const [n, d] of Object.entries(npcs)) {
+  for (var [n, d] of Object.entries(npcs)) {
     let line = `  - ${n}（好感度: ${d.好感度 ?? 50}`;
     if (d.关系分类) line += ` | 关系: ${d.关系分类}`;
     if (d.身份) line += ` | 身份: ${d.身份}`;
     // 出生年月日固定；年龄按当前日期自动计算（禁止手动改写）
-    const _nAge = d.出生年月日 ? eraAge(d.出生年月日, V.世界?.日期) : null;
+    var _nAge = d.出生年月日 ? eraAge(d.出生年月日, V.世界?.日期) : null;
     if (d.出生年月日) line += ` | 年龄: ${_nAge !== null && _nAge !== undefined ? _nAge + '岁' : '（日期未知）'}（出生:${d.出生年月日}）`;
     else if (d.年龄) line += ` | 年龄: ${d.年龄}`;
     if (d.当前位置) line += ` | 当前位置: ${d.当前位置}`;
@@ -396,8 +396,8 @@ else {
     if (d.关系描述) print(`    关系描述: ${d.关系描述}\n`);
     if (d.关键事件) print(`    关键事件: ${d.关键事件}\n`);
     if (Array.isArray(d.关系时间线) && d.关系时间线.length) {
-      const _npcFull = V.$flags?.NPC事项全量 === true;
-      const _tl = _npcFull ? d.关系时间线 : d.关系时间线.slice(-5);
+      var _npcFull = V.$flags?.NPC事项全量 === true;
+      var _tl = _npcFull ? d.关系时间线 : d.关系时间线.slice(-5);
       print(`    时间线${_npcFull ? '' : `·近${_tl.length}条(共${d.关系时间线.length})`}: ${_tl.map(e => `${e.时间 || ''}:${e.事件 || ''}`).join('; ')}
 `);
     }
@@ -413,9 +413,9 @@ else {
   当前迷宫: <%= V.迷宫状态?.当前迷宫 || '-' %>（'-'=未进入/已离开）
   当前层: <%= V.迷宫状态?.当前层 || 0 %>（0=未进入，>0=已推进到该层）
   已发现: <%
-  const _mz = V.迷宫状态 || {};
-  const _fd = _mz.已发现 || {};
-  const _fdkeys = Object.keys(_fd).filter(k => Array.isArray(_fd[k]) && _fd[k].length);
+  var _mz = V.迷宫状态 || {};
+  var _fd = _mz.已发现 || {};
+  var _fdkeys = Object.keys(_fd).filter(k => Array.isArray(_fd[k]) && _fd[k].length);
   if (_fdkeys.length === 0) print('无');
   else print(_fdkeys.map(k => `${k}:L${_fd[k].map(x => x.层).join('/')}发现[${_fd[k].map(x => x.项).join(';')}]`).join(' | '));
   %>

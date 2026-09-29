@@ -1,8 +1,8 @@
 <体系·迷宫>
 <%
 // 双态渲染：迷宫内（stat_data.迷宫状态.当前迷宫 非空）→ 全文细则；迷宫外 → 概况
-const _mz = getvar('stat_data.迷宫状态', { defaults: {} }) || {};
-const _in = !!(_mz.当前迷宫 && String(_mz.当前迷宫) !== '');
+var _mz = getvar('stat_data.迷宫状态', { defaults: {} }) || {};
+var _in = !!(_mz.当前迷宫 && String(_mz.当前迷宫) !== '');
 %>
 
   定义:
