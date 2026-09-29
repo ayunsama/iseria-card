@@ -16,7 +16,7 @@ var cnNums = [
 async function safeGetWI(entryName) {
   try {
     if (!entryName) return '';
-    const content = await getwi(entryName);
+    var content = await getwi(entryName);
     return content || '';
   } catch (e) {
     return '';
@@ -29,17 +29,17 @@ if (!isFloorZero) {
 
   for (const taskName in tasks) {
     if (tasks.hasOwnProperty(taskName) && taskName.includes('当前主线')) {
-      const taskInfo = tasks[taskName];
+      var taskInfo = tasks[taskName];
 
       if (taskInfo.状态 === '已完成') {
         hasCompleted = true;
-        const match = taskName.match(/第(.+)章/);
+        var match = taskName.match(/第(.+)章/);
 
         if (match && match[1]) {
-          const currentIndex = cnNums.indexOf(match[1]);
+          var currentIndex = cnNums.indexOf(match[1]);
           if (currentIndex !== -1 && currentIndex < cnNums.length - 1) {
-            const nextNumStr = cnNums[currentIndex + 1];
-            const nextTaskName = '当前主线·第' + nextNumStr + '章';
+            var nextNumStr = cnNums[currentIndex + 1];
+            var nextTaskName = '当前主线·第' + nextNumStr + '章';
             %>
             <%- await safeGetWI(nextTaskName) %>
             <%

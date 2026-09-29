@@ -71,7 +71,7 @@ _EVENTS.forEach(function (e) {
   var startP = _codeP(e.码);
   // 结束词（复合判定）：动态新闻须同时出现 事件主体词（如「奥尔德南帝国/蓝光谷/魔王」）与结束词
   // （如「停战/登基/讨伐成功」），才判定该事件收尾——防止其它事件的同类关键词误触发
-  let endHit = null;
+  var endHit = null;
   if (e.结束词 && e.结束词.length) {
     var subHit = !(e.主体词 && e.主体词.length) || e.主体词.some(function (w) { return _nt.indexOf(w) !== -1; });
     if (subHit) {

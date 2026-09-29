@@ -14,10 +14,10 @@
 // ---- 精简物品输出（主角/同伴通用，新格式）----
 function formatInventory(inv) {
   if (!inv || Object.keys(inv).length === 0) return '    空\n';
-  let result = '';
+  var result = '';
   for (var [name, item] of Object.entries(inv)) {
-    let line = `    - ${name}`;
-    let details = [];
+    var line = `    - ${name}`;
+    var details = [];
     if (item.物品大类 && item.物品大类 !== '一般物品') details.push(`大类:${item.物品大类}`);
     if (item.品阶 && item.品阶 !== '普通') details.push(`品阶:${item.品阶}`);
     if (item.数量 != null && item.数量 !== 1) details.push(`×${item.数量}`);
@@ -51,7 +51,7 @@ function fmtRec(rec, sep) {
 function _eraDate(s) {
   if (!s) return null;
   s = String(s).trim();
-  let m = s.match(/(\d{3,4})年?\s*(\d{1,2})?月?\s*(\d{1,2})?日?/);
+  var m = s.match(/(\d{3,4})年?\s*(\d{1,2})?月?\s*(\d{1,2})?日?/);
   if (!m) m = s.match(/(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
   if (!m) return null;
   return { y: parseInt(m[1], 10), mo: parseInt(m[2] || 1, 10), d: parseInt(m[3] || 1, 10) };
@@ -59,7 +59,7 @@ function _eraDate(s) {
 function eraAge(birthStr, nowStr) {
   var b = _eraDate(birthStr), n = _eraDate(nowStr);
   if (!b || !n) return null;
-  let age = n.y - b.y;
+  var age = n.y - b.y;
   if (n.mo < b.mo || (n.mo === b.mo && n.d < b.d)) age -= 1;
   return Math.max(0, age);
 }
@@ -115,7 +115,7 @@ if (_show.length === 0) { print('    暂无\n'); }
 else {
   for (var tk of _show) {
     var te = tlog[tk] || {};
-    let tl = '    - ' + (te.时间 || tk) + ' [' + (te.类型 || '其他') + ']';
+    var tl = '    - ' + (te.时间 || tk) + ' [' + (te.类型 || '其他') + ']';
     if (te.金额) tl += ' ' + (te.金额 > 0 ? '+' : '') + te.金额 + (te.类型 === '经验获取' ? 'EXP' : '铜盾');
     if (te.物品) tl += ' ' + te.物品 + (te.数量 ? '×' + te.数量 : '');
     if (te.说明) tl += '（' + te.说明 + '）';
@@ -189,7 +189,7 @@ var slotNames = ['头部','颈部','躯干','腿部','双手'];
 for (var slot of slotNames) {
   var eq = equip[slot];
   if (eq && eq.物品名) {
-    let line = `      ${slot}: ${eq.物品名}${eq.品阶 && eq.品阶 !== '普通' ? ` [${eq.品阶}]` : ''}`;
+    var line = `      ${slot}: ${eq.物品名}${eq.品阶 && eq.品阶 !== '普通' ? ` [${eq.品阶}]` : ''}`;
     var bp = eq.面板效果;
     if (bp) {
       var arr = Object.entries(bp).filter(([k, v]) => v != null && v !== '');
@@ -253,7 +253,7 @@ var activeQuests = Object.entries(quests).filter(([, qd]) => {
 if (activeQuests.length === 0) { print('    无\n'); }
 else {
   for (var [qn, qd] of activeQuests) {
-    let qline = `    - ${qn}`;
+    var qline = `    - ${qn}`;
     if (qd.状态) qline += ` [${qd.状态}]`;
     var qmeta = [];
     if (qd.等级) qmeta.push(qd.等级);
@@ -290,7 +290,7 @@ for (var [name, comp] of Object.entries(comps)) {
   for (var cs of cslots) {
     var ce = cequip[cs];
     if (ce && ce.物品名) {
-      let cline = `      ${cs}: ${ce.物品名}${ce.品阶 && ce.品阶 !== '普通' ? ` [${ce.品阶}]` : ''}`;
+      var cline = `      ${cs}: ${ce.物品名}${ce.品阶 && ce.品阶 !== '普通' ? ` [${ce.品阶}]` : ''}`;
       var cbp = ce.面板效果;
       if (cbp) {
         var carr = Object.entries(cbp).filter(([k, v]) => v != null && v !== '');
@@ -383,7 +383,7 @@ var npcs = V.主要NPC || {};
 if (Object.keys(npcs).length === 0) { print('  无\n'); }
 else {
   for (var [n, d] of Object.entries(npcs)) {
-    let line = `  - ${n}（好感度: ${d.好感度 ?? 50}`;
+    var line = `  - ${n}（好感度: ${d.好感度 ?? 50}`;
     if (d.关系分类) line += ` | 关系: ${d.关系分类}`;
     if (d.身份) line += ` | 身份: ${d.身份}`;
     // 出生年月日固定；年龄按当前日期自动计算（禁止手动改写）
