@@ -9,19 +9,19 @@
 //          新大陆 = 乌尔坎；魔王 = 奥姆尼斯（莫尔加纳·黯渊）。
 // ▸ DLC/IF 线（大炎龙朝/终焉纪元）不在此触发，保留 {{getvar}} 占位由对应条目提供。
 // ═══════════════════════════════════════════════════════════════
-const _sd = typeof stat_data !== 'undefined' ? stat_data : {};
-const _ds = String(_sd?.世界?.日期 ?? '');
-const _dm = _ds.match(/圣光历(\d+)年(?:\s*(\d+)月)?(?:\s*(\d+)日)?/);
-const _y  = _dm ? parseInt(_dm[1], 10) : 1497;
-const _mo = (_dm && _dm[2]) ? parseInt(_dm[2], 10) : 1;
-const _tier = String(_.get(_sd, '$flags.紧张度.等级', '暗流期') || '暗流期');
+var _sd = typeof stat_data !== 'undefined' ? stat_data : {};
+var _ds = String(_sd?.世界?.日期 ?? '');
+var _dm = _ds.match(/圣光历(\d+)年(?:\s*(\d+)月)?(?:\s*(\d+)日)?/);
+var _y  = _dm ? parseInt(_dm[1], 10) : 1497;
+var _mo = (_dm && _dm[2]) ? parseInt(_dm[2], 10) : 1;
+var _tier = String(_.get(_sd, '$flags.紧张度.等级', '暗流期') || '暗流期');
 // 内战状态：扫动态新闻判定「王选尘埃落定 / 新王登基」= 已结束
-const _nt = (() => { const n = _sd?.世界?.世界见闻?.动态新闻 ?? {}; return Object.entries(n).map(([t, d]) => t + ' ' + String(d?.内容 ?? '')).join(' '); })();
-const _civilOver = /(内战|王选|王位|摄政|贵族会议).{0,40}(结束|平息|停战|终止|尘埃落定)/.test(_nt) || /(新王|登基|加冕|选王|继位|王位确立)/.test(_nt);
+var _nt = (() => { var n = _sd?.世界?.世界见闻?.动态新闻 ?? {}; return Object.entries(n).map(([t, d]) => t + ' ' + String(d?.内容 ?? '')).join(' '); })();
+var _civilOver = /(内战|王选|王位|摄政|贵族会议).{0,40}(结束|平息|停战|终止|尘埃落定)/.test(_nt) || /(新王|登基|加冕|选王|继位|王位确立)/.test(_nt);
 // ── 事件轴配置表（时间线主导：新增事件 = 此处加一行 + 下方对应"事件卡"一段）──
 //    码：YYYYMM 事件首月；持续：进行月数（999=持续到世界线终点）；条件：noCivilOver=需内战未结束
 //    前史（1400–1496）：近百年详录；1400-1489为年代段+锚点事件，1490-1496为变革前七年逐年归档
-const _EVENTS = [
+var _EVENTS = [
   // ── 前史锚点事件（1400–1489）──
   { 码: 141001, 名: '帝国·魔导工厂带成形', 持续: 24, 进行: '西境河谷第一代魔导工厂带投产，魔力工程从作坊走向流水线', 条件: '' },
   { 码: 142106, 名: '时钟塔·先民遗迹考古特许', 持续: 24, 进行: '帝国边境先民遗迹接连出土，官方考古队组建，废墟拾荒者行会兴起', 条件: '' },
@@ -62,18 +62,18 @@ const _EVENTS = [
   { 码: 149901, 名: '旧大陆全面动员', 持续: 10, 进行: '四国军备竞赛，亚人诸国被迫表态', 条件: '', 主体词: ['旧大陆', '动员'], 结束词: ['停战', '停火', '解除动员'] },
   { 码: 150001, 名: '魔王·奥姆尼斯降世', 持续: 999, 进行: '终局：魔潮渡海，传说存在汇合', 条件: '', 主体词: ['魔王', '奥姆尼斯', '魔潮渡海'], 结束词: ['讨伐成功', '魔王陨落', '封印', '决战胜利'] }
 ];
-const _pn = (y, m) => y * 12 + m;                 // 连续月数制（跨年正确比较）
-const _nowP = _pn(_y, _mo);
-const _codeP = (c) => _pn(Math.floor(c / 100), c % 100);
-const _evDone = [], _evNow = [], _evNext = [];
+var _pn = (y, m) => y * 12 + m;                 // 连续月数制（跨年正确比较）
+var _nowP = _pn(_y, _mo);
+var _codeP = (c) => _pn(Math.floor(c / 100), c % 100);
+var _evDone = [], _evNow = [], _evNext = [];
 _EVENTS.forEach(function (e) {
-  const hit = e.条件 === 'noCivilOver' ? !_civilOver : true;
-  const startP = _codeP(e.码);
+  var hit = e.条件 === 'noCivilOver' ? !_civilOver : true;
+  var startP = _codeP(e.码);
   // 结束词（复合判定）：动态新闻须同时出现 事件主体词（如「奥尔德南帝国/蓝光谷/魔王」）与结束词
   // （如「停战/登基/讨伐成功」），才判定该事件收尾——防止其它事件的同类关键词误触发
   let endHit = null;
   if (e.结束词 && e.结束词.length) {
-    const subHit = !(e.主体词 && e.主体词.length) || e.主体词.some(function (w) { return _nt.indexOf(w) !== -1; });
+    var subHit = !(e.主体词 && e.主体词.length) || e.主体词.some(function (w) { return _nt.indexOf(w) !== -1; });
     if (subHit) {
       for (let wi = 0; wi < e.结束词.length; wi++) {
         if (_nt.indexOf(e.结束词[wi]) !== -1) { endHit = e.结束词[wi]; break; }
@@ -87,34 +87,34 @@ _EVENTS.forEach(function (e) {
 });
 // 预告：未触发/未满足条件的事件，按时间排序最多列 4 条
 _EVENTS.forEach(function (e) {
-  const hit = e.条件 === 'noCivilOver' ? !_civilOver : true;
+  var hit = e.条件 === 'noCivilOver' ? !_civilOver : true;
   if (_nowP < _codeP(e.码) && hit && _evNext.length < 4) _evNext.push(e);
 });
 _evNext.sort(function (a, b) { return _codeP(a.码) - _codeP(b.码); });
 if (_civilOver) _evDone.push({ 码: 149709, 名: '奥尔德南帝国大举入侵（未发生：王选已定，内战结束）' });
 // ── 魔王阶段（按事件轴自动推进：潜伏→夺权→执棋→终局）──
-const _mStage = _nowP < _pn(1497, 3) ? '潜伏阶'
+var _mStage = _nowP < _pn(1497, 3) ? '潜伏阶'
   : _nowP < _pn(1497, 10) ? '夺权阶'
   : _nowP < _pn(1500, 1) ? '执棋阶'
   : '终局阶';
 // ── 烈度层（紧张度 → 4 层调制指数：0低(平静/暗流) 1中(动荡) 2高(危机) 3极(决战)）──
-const _lv = _tier === '平静期' || _tier === '暗流期' ? 0
+var _lv = _tier === '平静期' || _tier === '暗流期' ? 0
   : _tier === '动荡期' ? 1
   : _tier === '危机期' ? 2
   : 3;
-const _lvName = ['低烈度（明面克制，暗自动员）', '中烈度（摩擦升级，内部分裂）', '高烈度（全面对抗，被迫站队）', '极烈度（存亡决战，四处冒烟）'][_lv];
+var _lvName = ['低烈度（明面克制，暗自动员）', '中烈度（摩擦升级，内部分裂）', '高烈度（全面对抗，被迫站队）', '极烈度（存亡决战，四处冒烟）'][_lv];
 // ── 四传奇觉醒度：世人最初不知四传奇真身；随烈度显形；世界.四传奇觉醒[x] === true = 已觉醒 ──
-const _awake = (_sd && _sd.世界 && _sd.世界.四传奇觉醒) || {};
-const _awakeOf = (n) => _awake[n] === true;
+var _awake = (_sd && _sd.世界 && _sd.世界.四传奇觉醒) || {};
+var _awakeOf = (n) => _awake[n] === true;
 // ── 特殊事件·魔王分身地缘：USER 地点 × 分身潜伏地（命中才输出 {{roll}} 概率判定）──
-const _locAll = String(_sd?.世界?.当前位置 || '') + ' ' + String(_sd?.世界?.当前地点 || '');
-const _MASK = {
+var _locAll = String(_sd?.世界?.当前位置 || '') + ' ' + String(_sd?.世界?.当前地点 || '');
+var _MASK = {
   '潜伏阶': { 地: '城邦', 身份: '万路商会跨国情报调度官', 词: /梅萨利亚|卡兰蒂亚|城邦|新梅萨利亚|红狮商会|商会/ },
   '夺权阶': { 地: '王国', 身份: '王国枢密院副相', 词: /坎特伯里|阿尔比恩|王都|王国|王室|格洛斯特/ },
   '执棋阶': { 地: '帝国', 身份: '帝国最高议政院军务大臣', 词: /艾森格拉德|格伦茨堡|克洛恩|帝国|奥尔德南|魔导|艾森/ },
   '终局阶': { 地: '主大陆城市', 身份: '撕破伪装的军务大臣（或任意高层身份）', 词: /坎特伯里|艾森格拉德|格伦茨堡|帝国|王国|主大陆|城市|王都/ }
 };
-const _maskHit = !!( _MASK[_mStage] && _MASK[_mStage].词.test(_locAll) );
+var _maskHit = !!( _MASK[_mStage] && _MASK[_mStage].词.test(_locAll) );
 %>
 <世界动态·纪元轨迹>
 圣光历<%= _y %>年<%= _mo %>月 · 紧张度：<%= _tier %>
@@ -125,7 +125,7 @@ const _maskHit = !!( _MASK[_mStage] && _MASK[_mStage].词.test(_locAll) );
 ── 当前进行事件 ──
 <% if (!_evNow.length) { %>· 无重大进行事件<% } else { _evNow.forEach(function(e) { %>▶ <%= e.名 %>（<%= e.进行 %>）<% }); } %>
 ── 未来预告 ──
-<% if (!_evNext.length) { %>· 无（世界线已推进至终点）<% } else { _evNext.forEach(function(e) { %><% const _gap = _codeP(e.码) - _nowP; %>· <%= Math.floor(e.码 / 100) %>-<%= String(e.码 % 100).padStart(2, '0') %> <%= e.名 %>（预计 <%= _gap %> 个月后）
+<% if (!_evNext.length) { %>· 无（世界线已推进至终点）<% } else { _evNext.forEach(function(e) { %><% var _gap = _codeP(e.码) - _nowP; %>· <%= Math.floor(e.码 / 100) %>-<%= String(e.码 % 100).padStart(2, '0') %> <%= e.名 %>（预计 <%= _gap %> 个月后）
 <% }); } %>
 
 ── 当前事件详情 ──
@@ -245,7 +245,7 @@ const _maskHit = !!( _MASK[_mStage] && _MASK[_mStage].词.test(_locAll) );
 
 ── 四传奇觉醒度（世人仅知传说名号，真身随局势显形）──
 <%
-const _LEGEND = ['贤者', '勇者', '魔女', '神龙'];
+var _LEGEND = ['贤者', '勇者', '魔女', '神龙'];
 function _legendVisible(n) {
   if (_awakeOf(n)) return '★ 已觉醒——持有者身份已定（见 世界.四传奇觉醒）';
   if (_lv === 0) return '真身不明（仅名号与诗篇流传于世）';
@@ -268,7 +268,7 @@ _LEGEND.forEach(function (l) { %>· <%= l %>：<%= _legendVisible(l) %>
 
 ── 各方态势（烈度调制 · <%= _lvName %>）──
 <%
-const _FAC = [
+var _FAC = [
   { 名: '阿尔比恩王国', 行: ['王室权威未动，贵族限于宴会狩猎试探；宫廷例行议事', '王驾崩：四王储各有派系，贵族会议僵持，西境公爵独立备战', '王选与帝国压境双线告急：王室与大贵族指挥权争执，圣殿骑士团开拔', '存亡临界：停战与联合成为唯一选项，宫廷内斗被末日恐惧压过'] },
   { 名: '奥尔德南帝国', 行: ['西境军团"例行演习"，粮草征购悄然加码', '格伦茨堡驻军超历史任何演习记录；王国内乱=最佳出兵窗口', '边境集结完毕，越境命令随时下达；对王国王选不予承认', '大军深入王国腹地；其战争机器与魔王危机正面相撞'] },
   { 名: '卡兰蒂亚城邦', 行: ['商业议会紧盯动向，联合舰队北方分队例行巡逻', '政见分裂：扩张派vs保守派；商会资本介入王选（伊丽莎白拉拢）', '暂停对帝出售粮草军资；联合舰队封锁海路为下一张牌', '舰队是封锁魔族渡海的关键；撤军与新大陆放弃成现实选项'] },
@@ -288,7 +288,7 @@ _FAC.forEach(function (f) { %>· 【<%= f.名 %>】<%= f.行[_lv] %>
 <% } %>
 <%
 // ── 剧情节拍引导（由「剧情规划大师」脚本写入 $flags.剧情节拍；无数据时本段不输出）──
-const _beat = _.get(_sd, '$flags.剧情节拍', null);
+var _beat = _.get(_sd, '$flags.剧情节拍', null);
 %>
 <% if (_beat && _beat.当前目标) { %>
 ── 剧情节拍（剧情规划大师 · 实时同步）──

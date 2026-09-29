@@ -5,8 +5,8 @@
 // ═══════════════════════════════════════════════
 
 // 安全读取 stat_data（EJS上下文可能还未注入全局变量）
-const _sd = typeof stat_data !== 'undefined' ? stat_data : {};
-const oppression = _sd?.世界?.紧张度?.当前值 ?? 100;
+var _sd = typeof stat_data !== 'undefined' ? stat_data : {};
+var oppression = _sd?.世界?.紧张度?.当前值 ?? 100;
 
 let phase = '';
 let phase_label = '';
