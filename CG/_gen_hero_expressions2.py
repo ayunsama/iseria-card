@@ -12,7 +12,7 @@ REPO = r'G:\酒馆\iseria-avatars\heroes'
 COMFY_INPUT = r'G:\ComfyUI-aki-v3\ComfyUI\input\iseria_heroes'
 COMFY_OUTPUT = r'G:\ComfyUI-aki-v3\ComfyUI\output\iseria_heroes'
 
-HEROES = ['索菲亚', '伊莉丝', '莉耶芙', '阿丝茉德', '莎提拉', '莉莉娅', '第五代英灵']
+HEROES = sys.argv[1:] if len(sys.argv) > 1 else ['索菲亚', '伊莉丝', '莉耶芙', '阿丝茉德', '莎提拉', '莉莉娅']
 # 索利昂/雷恩：等待用户重跑基准图后补跑
 EXPRESSIONS = {
  '平静': '神情平静淡然，眼神平和沉静',
