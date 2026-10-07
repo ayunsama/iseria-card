@@ -4,3 +4,11 @@
 # 大体积部署产物与备份不入库
 部署物/
 部署备份/
+
+# CG 素材大文件不入库（图已托管 iseria-avatars@main/scenes，脚本含 seed 可复现）
+CG/成品/
+CG/上传jpg/
+CG/样图/
+CG/抽样/
+CG/质检/
+CG/外跑候选/
