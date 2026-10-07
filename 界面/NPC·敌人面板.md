@@ -72,6 +72,12 @@
 
         .panel-head { padding: 16px 20px 12px; text-align: center; position: relative; }
         .head-icon { font-size: 28px; margin-bottom: 4px; }
+        /* 内置图鉴头像（名字命中词典时替代 emoji 图标位） */
+        .head-avatar { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; overflow: hidden; border: 2px solid #a07840; box-shadow: 0 2px 8px rgba(90,58,26,.28); background: #f5ead0; }
+        .head-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; display: block; }
+        /* 召唤/契约样式：复用其圆形 head-icon 容器，图片填满 */
+        .head-icon.has-img { padding: 0; overflow: hidden; }
+        .head-icon.has-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; display: block; }
         .head-name { font-family: 'Cinzel', 'Noto Serif SC', serif; font-size: 22px; font-weight: 700; color: #2a1a08; letter-spacing: 2px; text-shadow: 0 1px 0 rgba(200,170,100,0.5); }
         .head-sub { font-size: 12px; color: #6b5030; margin-top: 4px; letter-spacing: 1px; }
         .head-badge { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 3px; font-size: 12px; font-weight: 700; letter-spacing: 2px; border: 1px solid; }
@@ -376,6 +382,39 @@
 
     <script>
         var rawData = `$1`;
+
+        /* ================= 内置图鉴头像词典（名字关键词 → 头像文件） ================= */
+        var BEAST_AVATAR_BASE = 'https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/';
+        var BEAST_AVATARS = [
+            // [文件名, 关键词…]（长关键词优先匹配，命中任一即使用）
+            ['direwolf.png', '魔狼', '恐狼', '影狼', '血狼'],
+            ['wolf.png', '狼'],
+            ['bear.png', '熊'],
+            ['tiger.png', '虎'],
+            ['leopard.png', '豹'],
+            ['boar.png', '野猪', '獠猪', '豕'],
+            ['serpent.png', '巨蛇', '大蛇', '蛇'],
+            ['centipede.png', '蜈蚣', '百足'],
+            ['spider.png', '蜘蛛', '蛛'],
+            ['lizard.png', '蜥'],
+            ['eagle.png', '鹰', '隼', '鹫'],
+            ['goblin.png', '哥布林', '地精'],
+            ['skeleton.png', '骷髅', '骸骨', '白骨'],
+            ['undead.png', '亡灵', '亡魂', '尸妖'],
+            ['ghost.png', '幽灵', '幽魂', '怨灵', '鬼魂'],
+            ['slime.png', '史莱姆', '软泥', '粘液怪'],
+        ];
+        function beastAvatarOf(name) {
+            if (!name) return '';
+            var n = String(name), best = '', bestLen = 0;
+            for (var i = 0; i < BEAST_AVATARS.length; i++) {
+                var keys = BEAST_AVATARS[i];
+                for (var j = 1; j < keys.length; j++) {
+                    if (n.indexOf(keys[j]) !== -1 && keys[j].length > bestLen) { best = keys[0]; bestLen = keys[j].length; }
+                }
+            }
+            return best ? (BEAST_AVATAR_BASE + best) : '';
+        }
 
         function detectType(d) {
             if (d.indexOf('<enemy_data>') !== -1) return 'enemy';
@@ -1037,8 +1076,9 @@
             var pct = d.hpMax>0?(d.hpCur/d.hpMax*100):0;
             var h = '<div class="scroll-panel"><div class="scroll-border"><div class="scroll-inner">';
             h+='<div class="corner-deco c-tl"></div><div class="corner-deco c-tr"></div><div class="corner-deco c-bl"></div><div class="corner-deco c-br"></div>';
+            var _avE = beastAvatarOf(d.name);
             h+='<div class="panel-head">';
-            h+='<div class="head-icon">'+typeIco(d.type)+'</div>';
+            h+= _avE ? ('<div class="head-avatar"><img src="'+_avE+'" alt="" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>') : ('<div class="head-icon">'+typeIco(d.type)+'</div>');
             h+='<div class="head-name">'+(d.name||'未知敌人')+'</div>';
             h+='<div class="head-sub">'+(d.type||'')+' · '+(d.race||'')+' · Lv.'+d.level+'</div>';
             h+='<div class="head-badge badge-'+(d.tier||'普通')+'">'+(d.tier||'普通')+'</div>';
@@ -1083,8 +1123,9 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             var smart = !(d.smart==='无'||d.smart==='');
             var h = '<div class="scroll-panel"><div class="scroll-border"><div class="scroll-inner">';
             h+='<div class="corner-deco c-tl"></div><div class="corner-deco c-tr"></div><div class="corner-deco c-bl"></div><div class="corner-deco c-br"></div>';
+            var _avC2 = beastAvatarOf(d.name);
             h+='<div class="panel-head">';
-            h+='<div class="head-icon">'+typeIco(d.type)+'</div>';
+            h+= _avC2 ? ('<div class="head-avatar"><img src="'+_avC2+'" alt="" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>') : ('<div class="head-icon">'+typeIco(d.type)+'</div>');
             h+='<div class="head-name">'+(d.name||'未知集群')+'</div>';
             h+='<div class="head-sub">'+(d.type||'')+' · '+(d.race||'')+' · ×'+(d.count||'?')+'体 · '+(smart?'有智慧':'无智慧·免疫士气')+'</div>';
             h+='<div class="head-badge badge-'+(d.itier||'普通')+'">'+(d.itier||'普通')+' 集群</div>';
@@ -1138,8 +1179,9 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             var h = '<div class="scroll-panel"><div class="scroll-border"><div class="scroll-inner npc-style">';
             h+='<div class="corner-deco c-tl"></div><div class="corner-deco c-tr"></div><div class="corner-deco c-bl"></div><div class="corner-deco c-br"></div>';
 
+            var _avN = beastAvatarOf(d.name);
             h+='<div class="panel-head">';
-            h+='<div class="head-icon">'+raceIco(d.race)+'</div>';
+            h+= _avN ? ('<div class="head-avatar"><img src="'+_avN+'" alt="" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>') : ('<div class="head-icon">'+raceIco(d.race)+'</div>');
             h+='<div class="head-name">'+(d.name||'未知')+'</div>';
             h+='<div class="head-sub">'+(d.race||'')+' · '+(d.identity||'')+' · Lv.'+d.level+'</div>';
             h+='<div class="head-badge badge-'+(d.attitude||'中立')+'">'+(d.attitude||'中立')+'</div>';
@@ -1280,7 +1322,8 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             var h = '<div class="scroll-panel"><div class="scroll-border summon-style"><div class="scroll-inner">';
             h+='<div class="corner-deco c-tl"></div><div class="corner-deco c-tr"></div><div class="corner-deco c-bl"></div><div class="corner-deco c-br"></div>';
             h+='<div class="panel-head summon-head">';
-            h+='<div class="head-icon">🔮</div>';
+            var _avS = beastAvatarOf(d.name);
+            h+= _avS ? ('<div class="head-icon has-img"><img src="'+_avS+'" alt="" loading="lazy" onerror="this.parentNode.innerHTML=this.parentNode.getAttribute(\'data-fb\')||\'\'" data-fb="🔮"></div>') : ('<div class="head-icon">🔮</div>');
             h+='<div class="head-name">'+(d.name||'召唤物')+'</div>';
             h+='<div class="head-sub">🔮 召唤物 · '+(d.race||'')+' · Lv.'+d.level+'</div>';
             h+='<div class="head-badge badge-'+(d.tier||'普通')+'">'+(d.tier||'普通')+'</div>';
@@ -1373,7 +1416,8 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             var h = '<div class="scroll-panel"><div class="scroll-border summon-style contract-style '+themeCls+elCls+'"><div class="scroll-inner">';
             h+='<div class="corner-deco c-tl"></div><div class="corner-deco c-tr"></div><div class="corner-deco c-bl"></div><div class="corner-deco c-br"></div>';
             h+='<div class="panel-head summon-head">';
-            h+='<div class="head-icon">'+icon+'</div>';
+            var _avK = beastAvatarOf(d.name);
+            h+= _avK ? ('<div class="head-icon has-img"><img src="'+_avK+'" alt="" loading="lazy" onerror="this.parentNode.innerHTML=this.parentNode.getAttribute(\'data-fb\')||\'\'" data-fb="'+icon+'"></div>') : ('<div class="head-icon">'+icon+'</div>');
             h+='<div class="head-name">'+(d.name||'契约兽')+'</div>';
             h+='<div class="head-sub">'+icon+' 契约兽 · '+(d.race||'')+(d.job?' · 职业·'+d.job:'')+' · Lv.'+d.level+'</div>';
             h+='<div class="head-badge badge-'+(d.tier||'普通')+'">'+(d.tier||'普通')+'</div>';
