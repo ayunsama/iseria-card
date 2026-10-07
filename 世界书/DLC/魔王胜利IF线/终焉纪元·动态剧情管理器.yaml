@@ -6,7 +6,7 @@
 
 // 安全读取 stat_data（EJS上下文可能还未注入全局变量）
 var _sd = typeof stat_data !== 'undefined' ? stat_data : {};
-var oppression = _sd?.世界?.紧张度?.当前值 ?? 100;
+var oppression = _sd?.$flags?.紧张度?.当前值 ?? _sd?.世界?.紧张度?.当前值 ?? 100; // $flags 为新路径（旧路径保留兼容迁移前存档）
 
 let phase = '';
 let phase_label = '';

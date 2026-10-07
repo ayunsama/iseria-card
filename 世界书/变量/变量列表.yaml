@@ -135,7 +135,7 @@ if (newsKeys.length === 0) { print('    暂无\n'); }
 else {
   for (var nt of newsKeys) {
     var nd = news[nt];
-    print(`    - ${nt}${nd?.日期 ? ` (${nd.日期})` : ''}${nd?.重要性 ? ` [重要性:${nd.重要性}]` : ''}\n`);
+    print(`    - ${nt}${nd?.日期 ? ` (${nd.日期})` : ''}${nd?.影响度 ? ` [影响度:${nd?.方向 ? nd.方向 + '·' : ''}${nd.影响度}]` : ''}${nd?.重要性 ? ` [重要性:${nd.重要性}]` : ''}\n`);
     if (nd?.内容) print(`      内容: ${nd.内容}\n`);
     if (nd?.相关地点) print(`      相关地点: ${nd.相关地点}\n`);
     if (nd?.相关势力) print(`      相关势力: ${nd.相关势力}\n`);
