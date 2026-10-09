@@ -44,7 +44,7 @@ function syntaxOk(code) {
   catch (e) { return { ok: false, err: e.message }; }
 }
 
-const rs = loadCardRegex(String.raw`G:\酒馆\SillyTavern\data\default-user\characters\伊瑟利亚大陆3.6.png`);
+const rs = loadCardRegex(String.raw`G:\酒馆\SillyTavern\data\default-user\characters\伊瑟利亚大陆3.7.png`);
 const byName = Object.fromEntries(rs.map(r => [r.scriptName, r]));
 
 // 9 条英灵对话框：两行台词 + 带引号的极端内容

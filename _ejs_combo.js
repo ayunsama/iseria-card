@@ -57,7 +57,7 @@ function mockGetvar(path, opts) {
 }
 const _ = { get: (o, p, dflt) => String(p).split('.').reduce((a, k) => (a == null || a[k] === undefined ? dflt : a[k]), o) };
 
-const card = loadCard(String.raw`G:\酒馆\SillyTavern\data\default-user\characters\伊瑟利亚大陆3.6.png`);
+const card = loadCard(String.raw`G:\酒馆\SillyTavern\data\default-user\characters\伊瑟利亚大陆3.7.png`);
 const d = card.data || card;
 const entries = (d.character_book && d.character_book.entries) || [];
 const enabled = entries.filter(e => e.enabled !== false && (e.content || '').includes('<%'));

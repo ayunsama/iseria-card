@@ -1,4 +1,4 @@
-// worlds/伊瑟利亚3.4.json 修补版冒烟测试
+// worlds/伊瑟利亚3.7.json 修补版冒烟测试
 // 重点新增：⑤⑥ 同条目重复编译（模拟 At Depth 条目被楼层渲染+世界书批次各编译一遍）
 const fs = require('fs');
 
@@ -41,7 +41,7 @@ function mockGetvar(path, opts) {
 }
 const _ = { get: (o, p, dflt) => String(p).split('.').reduce((a, k) => (a == null || a[k] === undefined ? dflt : a[k]), o) };
 
-const wb = JSON.parse(fs.readFileSync(String.raw`G:\酒馆\SillyTavern\data\default-user\worlds\伊瑟利亚3.4.json`, 'utf-8')).entries;
+const wb = JSON.parse(fs.readFileSync(String.raw`G:\酒馆\SillyTavern\data\default-user\worlds\伊瑟利亚3.7.json`, 'utf-8')).entries;
 const all = Object.values(wb).filter(e => !e.disable && (e.content || '').includes('<%'));
 const blue = all.filter(e => e.constant === true);
 const green = all.filter(e => e.constant !== true);

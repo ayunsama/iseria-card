@@ -8,7 +8,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 CG = r'G:\酒馆\编写模板\src\伊瑟利亚大陆\CG'
 REPO = r'G:\酒馆\iseria-avatars'
 PANEL = r'G:\酒馆\编写模板\src\伊瑟利亚大陆\界面\NPC·敌人面板.md'
-CARD = r'G:\酒馆\编写模板\src\伊瑟利亚大陆\伊瑟利亚大陆3.6.png'
+CARD = r'G:\酒馆\编写模板\src\伊瑟利亚大陆\伊瑟利亚大陆3.7.png'
 
 FINAL_DICT = """        var BEAST_AVATARS = [
             // [文件名, 关键词…]（长关键词优先匹配，命中任一即使用）
@@ -79,7 +79,7 @@ d = card.get('data', card)
 sc = [x for x in d['extensions']['regex_scripts'] if x.get('scriptName') == 'NPC/敌人面板'][0]['replaceString']
 assert 'direwolf.png' in sc and 'slime.png' in sc, '词典未进卡!'
 print('卡内词典验证 ✓')
-old = subprocess.run(['git', 'cat-file', '-p', f'HEAD:伊瑟利亚大陆3.6.png'],
+old = subprocess.run(['git', 'cat-file', '-p', f'HEAD:伊瑟利亚大陆3.7.png'],
                      cwd=r'G:\酒馆\编写模板\src\伊瑟利亚大陆', capture_output=True).stdout
 chunks, pos = [], 8
 while pos < len(old):
@@ -106,5 +106,5 @@ with open(tmp, 'wb') as f:
 os.replace(tmp, CARD)
 os.remove(CARD_JSON)
 print(f'烤卡完成: {os.path.getsize(CARD)} 字节')
-shutil.copy2(CARD, r'G:\酒馆\编写模板\src\伊瑟利亚大陆\部署物\伊瑟利亚大陆3.6.png')
+shutil.copy2(CARD, r'G:\酒馆\编写模板\src\伊瑟利亚大陆\部署物\伊瑟利亚大陆3.7.png')
 print('部署物已更新')

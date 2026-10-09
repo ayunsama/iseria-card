@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 把 tavern_sync bundle 产出的 伊瑟利亚大陆.json.png（纯 JSON 内容）
-嵌入 伊瑟利亚大陆3.4.png 的 chara tEXt 块，生成真正的 PNG 图片卡成品。
+嵌入 伊瑟利亚大陆3.7.png 的 chara tEXt 块，生成真正的 PNG 图片卡成品。
 
 用法（先 bundle 再运行本脚本）:
     node tavern_sync.mjs bundle 伊瑟利亚大陆
@@ -9,8 +9,8 @@
 
 行为:
     1. 读取 伊瑟利亚大陆.json.png 的 JSON 作为新卡数据
-    2. 复用 伊瑟利亚大陆3.4.png 的原图像数据，仅替换 chara 块
-    3. 覆盖写回 伊瑟利亚大陆3.4.png，删除中间产物 伊瑟利亚大陆.json.png
+    2. 复用 伊瑟利亚大陆3.7.png 的原图像数据，仅替换 chara 块
+    3. 覆盖写回 伊瑟利亚大陆3.7.png，删除中间产物 伊瑟利亚大陆.json.png
 """
 import base64
 import json
@@ -22,7 +22,7 @@ import zlib
 DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PNG = os.path.join(DIR, "伊瑟利亚大陆.json.png")
 BASE_IMAGE = os.path.join(DIR, "卡面底图.png")   # 复用底图图像数据（原图不动）
-TARGET = os.path.join(DIR, "伊瑟利亚大陆3.6.png")
+TARGET = os.path.join(DIR, "伊瑟利亚大陆3.7.png")
 
 
 def read_chunks(path):
