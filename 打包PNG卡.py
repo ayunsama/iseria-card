@@ -1,16 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-把 tavern_sync bundle 产出的 伊瑟利亚大陆.json.png（纯 JSON 内容）
-嵌入 伊瑟利亚大陆3.7.png 的 chara tEXt 块，生成真正的 PNG 图片卡成品。
+把 tavern_sync bundle 产出的 伊瑟利亚大陆.json.png（JSON 内容）写入
+成品卡 伊瑟利亚大陆3.7.png 的 chara 与 ccv3 两个 tEXt 块（双格式同步替换），
+图像数据（IHDR/IDAT/IEND）保持原样不动。
 
 用法（先 bundle 再运行本脚本）:
     node tavern_sync.mjs bundle 伊瑟利亚大陆
     python 打包PNG卡.py
-
-行为:
-    1. 读取 伊瑟利亚大陆.json.png 的 JSON 作为新卡数据
-    2. 复用 伊瑟利亚大陆3.7.png 的原图像数据，仅替换 chara 块
-    3. 覆盖写回 伊瑟利亚大陆3.7.png，删除中间产物 伊瑟利亚大陆.json.png
 """
 import base64
 import json
@@ -21,7 +17,6 @@ import zlib
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PNG = os.path.join(DIR, "伊瑟利亚大陆.json.png")
-BASE_IMAGE = os.path.join(DIR, "卡面底图.png")   # 复用底图图像数据（原图不动）
 TARGET = os.path.join(DIR, "伊瑟利亚大陆3.7.png")
 
 
@@ -60,21 +55,26 @@ def main():
     print(f"新卡数据: {data.get('name')} v{data.get('character_version')} | "
           f"脚本 {len(scripts)} 个 | 世界书 {len(data.get('character_book', {}).get('entries', []))} 条")
 
-    chunks = read_chunks(BASE_IMAGE)
-    replaced = False
+    chunks = read_chunks(TARGET)  # 原位读取成品卡，保留其图像数据
+    b64 = base64.b64encode(card_json)
+    replaced = set()
     for chunk in chunks:
-        if chunk[0] == b"tEXt" and chunk[1].startswith(b"chara\x00"):
-            chunk[1] = b"chara\x00" + base64.b64encode(card_json)
-            replaced = True
-    if not replaced:
-        # 无 chara 块则追加一个（置于 IEND 之前）
-        chunks.insert(-1, [b"tEXt", b"chara\x00" + base64.b64encode(card_json)])
+        if chunk[0] == b"tEXt":
+            kw = chunk[1].split(b"\x00", 1)[0]
+            if kw in (b"chara", b"ccv3"):
+                chunk[1] = kw + b"\x00" + b64
+                replaced.add(kw)
+    for kw in (b"chara", b"ccv3"):
+        if kw not in replaced:
+            # 缺哪个补哪个（置于 IEND 之前）
+            chunks.insert(-1, [b"tEXt", kw + b"\x00" + b64])
 
     tmp = TARGET + ".tmp"
     write_chunks(tmp, chunks)
     os.replace(tmp, TARGET)
     os.remove(JSON_PNG)
-    print(f"已生成 {TARGET}（{os.path.getsize(TARGET)} 字节），已删除中间产物 {os.path.basename(JSON_PNG)}")
+    print(f"已生成 {TARGET}（{os.path.getsize(TARGET)} 字节），"
+          f"替换块: {sorted(k.decode() for k in replaced)}，已删除中间产物 {os.path.basename(JSON_PNG)}")
 
 
 if __name__ == "__main__":
