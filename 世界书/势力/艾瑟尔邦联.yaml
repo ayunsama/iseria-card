@@ -148,6 +148,10 @@
     - 翼冠者空缺五十年——邦联军事象征的缺失开始引发部分公民不安
     - 质疑派因乌尔坎高纯度魔法矿石的消息而重新活跃——"是否能替代艾希拉？"
 
+<% var _wsFac = (getvar('stat_data.$flags.世界状态.势力变动', {defaults:{}}) || {})['艾瑟尔邦联（翼民）']; if (_wsFac && _wsFac.length) { %>
+  ◆世界线变动（状态机结算的既成事实，效力优先于下方年代记录与静态描述）:
+    - <%= _wsFac.join('；') %>
+<% } %>
   ◆历史局势（随世界.日期切换，只显示当前年代）:
 <% var _aiY=(function(){var m=String(getvar('stat_data.世界.日期',{defaults:''})).match(/圣光历(\d+)/);return m?Number(m[1]):1497})();
 if (_aiY < 1497) { %>

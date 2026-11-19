@@ -102,6 +102,10 @@
     位置: 石桥镇上游三里
     规模: 约九十人
     特征: 一座水车磨坊和二十几户人家；磨坊主兼任村长；太小没有酒馆，村民晚间聚在磨坊主家大厅喝麦酒闲聊
+<% var _wsMine = (getvar('stat_data.$flags.世界状态.地点变动', {defaults:{}}) || {})['东境']; if (_wsMine && _wsMine.length) { %>
+  ◆世界线变动（状态机结算的既成事实，效力优先于下方年代记录与静态描述）:
+    - <%= _wsMine.join('；') %>
+<% } %>
   ◆历史局势（随世界.日期切换，只显示当前年代）:
 <% var _loAeY=(function(){var m=String(getvar('stat_data.世界.日期',{defaults:''})).match(/圣光历(\d+)/);return m?Number(m[1]):1497})();
 if (_loAeY < 1440) { %>

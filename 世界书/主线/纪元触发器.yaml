@@ -21,6 +21,11 @@ var _tier = String(_.get(_sd, '$flags.紧张度.等级', '暗流期') || '暗流
 // 内战状态：扫动态新闻判定「王选尘埃落定 / 新王登基」= 已结束
 var _nt = (() => { var n = _sd?.世界?.世界见闻?.动态新闻 ?? {}; return Object.entries(n).map(([t, d]) => t + ' ' + String(d?.内容 ?? '')).join(' '); })();
 var _civilOver = /(内战|王选|王位|摄政|贵族会议).{0,40}(结束|平息|停战|终止|尘埃落定)/.test(_nt) || /(新王|登基|加冕|选王|继位|王位确立)/.test(_nt);
+// ── 世界状态机（$flags.世界状态，由「世界状态」脚本从新闻后果申报结算）——
+//    状态优先于实时新闻扫描：新闻会衰减/过期，状态机的结算结果永久留存 ──
+var _ws = _.get(_sd, '$flags.世界状态', null) || {};
+var _wsFlags = (_ws && typeof _ws.事件旗标 === 'object' && _ws.事件旗标) || {};
+if (_ws && _ws.内战已结束 === true) _civilOver = true;
 // ── 事件轴配置表（时间线主导：新增事件 = 此处加一行 + 下方对应"事件卡"一段）──
 //    码：YYYYMM 事件首月；持续：进行月数（999=持续到世界线终点）；条件：noCivilOver=需内战未结束
 //    前史（1400–1496）：近百年详录；1400-1489为年代段+锚点事件，1490-1496为变革前七年逐年归档
@@ -83,18 +88,26 @@ _EVENTS.forEach(function (e) {
       }
     }
   }
+  // ── 状态机覆盖：已阻止→归档为被阻止；已提前→改用状态月为起点；已结束→粘性归档（新闻衰减后仍成立）──
+  var _ov = _wsFlags[e.名];
+  if (_ov && _ov.状态 === '已阻止') { _evDone.push(Object.assign({}, e, { 结束: '已被阻止' + (_ov.说明 ? '：' + _ov.说明 : '') })); return; }
+  if (_ov && _ov.状态 === '已提前' && _ov.月 > 0) startP = _ov.月;
+  if (_ov && _ov.状态 === '已结束') { _evDone.push(Object.assign({}, e, { 结束: _ov.说明 || endHit || '已结束' })); return; }
   if (_nowP >= startP && hit) {
     if (_nowP < startP + e.持续 && !endHit) _evNow.push(e);
     else _evDone.push(Object.assign({}, e, { 结束: endHit }));
   }
 });
-// 预告：未触发/未满足条件的事件，按时间排序最多列 4 条
+// 预告：未触发/未满足条件的事件，按时间排序最多列 4 条（状态机已阻止/已结束的跳过；已提前按状态月起算）
 _EVENTS.forEach(function (e) {
+  var _ov2 = _wsFlags[e.名];
+  if (_ov2 && (_ov2.状态 === '已阻止' || _ov2.状态 === '已结束')) return;
+  var _sp = (_ov2 && _ov2.状态 === '已提前' && _ov2.月 > 0) ? _ov2.月 : _codeP(e.码);
   var hit = e.条件 === 'noCivilOver' ? !_civilOver : true;
-  if (_nowP < _codeP(e.码) && hit && _evNext.length < 4) _evNext.push(e);
+  if (_nowP < _sp && hit && _evNext.length < 4) _evNext.push(e);
 });
 _evNext.sort(function (a, b) { return _codeP(a.码) - _codeP(b.码); });
-if (_civilOver) _evDone.push({ 码: 149709, 名: '奥尔德南帝国大举入侵（未发生：王选已定，内战结束）' });
+if (_civilOver && !_wsFlags['奥尔德南帝国大举入侵']) _evDone.push({ 码: 149709, 名: '奥尔德南帝国大举入侵（未发生：王选已定，内战结束）' });
 // ── 魔王阶段（按事件轴自动推进：潜伏→夺权→执棋→终局）──
 var _mStage = _nowP < _pn(1497, 3) ? '潜伏阶'
   : _nowP < _pn(1497, 10) ? '夺权阶'
@@ -130,6 +143,23 @@ var _maskHit = !!( _MASK[_mStage] && _MASK[_mStage].词.test(_locAll) );
 ── 未来预告 ──
 <% if (!_evNext.length) { %>· 无（世界线已推进至终点）<% } else { _evNext.forEach(function(e) { %><% var _gap = _codeP(e.码) - _nowP; %>· <%= Math.floor(e.码 / 100) %>-<%= String(e.码 % 100).padStart(2, '0') %> <%= e.名 %>（预计 <%= _gap %> 个月后）
 <% }); } %>
+
+<%
+// ── 世界线变动（状态机结算的既成事实——玩家/AI 申报造成、与正史时间线不同的持久改变）──
+var _wsDiv = [];
+var _ctlM = (_ws && typeof _ws.势力控制 === 'object' && _ws.势力控制) || {};
+for (var _ck1 in _ctlM) _wsDiv.push('控制权变更：' + _ck1 + ' → ' + _ctlM[_ck1]);
+var _aliveM = (_ws && typeof _ws.据点存续 === 'object' && _ws.据点存续) || {};
+for (var _ck2 in _aliveM) if (_aliveM[_ck2] === false) _wsDiv.push('据点覆灭：' + _ck2);
+var _fateM = (_ws && typeof _ws.人物命运 === 'object' && _ws.人物命运) || {};
+for (var _ck3 in _fateM) _wsDiv.push('人物命运：' + _ck3 + ' — ' + _fateM[_ck3]);
+for (var _ck4 in _wsFlags) if (_wsFlags[_ck4] && _wsFlags[_ck4].状态 === '已阻止') _wsDiv.push('正史事件被阻止：' + _ck4 + (_wsFlags[_ck4].说明 ? '（' + _wsFlags[_ck4].说明 + '）' : ''));
+%>
+<% if (_wsDiv.length) { %>
+── 世界线变动（状态机结算 · 效力优先于正史时间线，叙事必须遵循）──
+<% _wsDiv.forEach(function(d) { %>· <%= d %>
+<% }); %>
+<% } %>
 
 ── 当前事件详情 ──
 <% if (_y < 1490) { %>

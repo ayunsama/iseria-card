@@ -47,6 +47,10 @@
       位置: 格伦茨堡以西，边境荒地
       特征: 古井枯竭传言已被帝国证实；"敕定遗迹勘探部"秘密接管该村，强征剩余村民作消耗品劳工挖井底；地下已确认是中型先民遗迹废坑，军方正试图强行拆解残留构装守卫。
 
+<% var _wsMine = (getvar('stat_data.$flags.世界状态.地点变动', {defaults:{}}) || {})['帝国']; if (_wsMine && _wsMine.length) { %>
+  ◆世界线变动（状态机结算的既成事实，效力优先于下方年代记录与静态描述）:
+    - <%= _wsMine.join('；') %>
+<% } %>
   ◆历史局势（随世界.日期切换，只显示当前年代）:
 <% var _loEmY=(function(){var m=String(getvar('stat_data.世界.日期',{defaults:''})).match(/圣光历(\d+)/);return m?Number(m[1]):1497})();
 if (_loEmY < 1440) { %>

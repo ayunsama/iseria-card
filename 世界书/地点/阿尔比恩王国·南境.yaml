@@ -90,6 +90,10 @@
     位置: 林登港以西海岸
     规模: 约一百八十人
     特征: 盐场工人聚落；晒盐池沿海岸排列；村民皮肤粗糙龟裂，常年被海风和盐粒侵蚀
+<% var _wsMine = (getvar('stat_data.$flags.世界状态.地点变动', {defaults:{}}) || {})['南境']; if (_wsMine && _wsMine.length) { %>
+  ◆世界线变动（状态机结算的既成事实，效力优先于下方年代记录与静态描述）:
+    - <%= _wsMine.join('；') %>
+<% } %>
   ◆历史局势（随世界.日期切换，只显示当前年代）:
 <% var _loAsY=(function(){var m=String(getvar('stat_data.世界.日期',{defaults:''})).match(/圣光历(\d+)/);return m?Number(m[1]):1497})();
 if (_loAsY < 1440) { %>

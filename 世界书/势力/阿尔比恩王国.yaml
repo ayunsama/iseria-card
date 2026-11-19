@@ -62,6 +62,10 @@
     - 底层民众不满累积，偶有小规模暴动
     - 少数贵族已意识到国家濒临崩溃
 
+<% var _wsFac = (getvar('stat_data.$flags.世界状态.势力变动', {defaults:{}}) || {})['阿尔比恩王国']; if (_wsFac && _wsFac.length) { %>
+  ◆世界线变动（状态机结算的既成事实，效力优先于下方年代记录与静态描述）:
+    - <%= _wsFac.join('；') %>
+<% } %>
   ◆历史局势（随世界.日期切换，只显示当前年代）:
 <% var _alY=(function(){var m=String(getvar('stat_data.世界.日期',{defaults:''})).match(/圣光历(\d+)/);return m?Number(m[1]):1497})();
 if (_alY < 1461) { %>
