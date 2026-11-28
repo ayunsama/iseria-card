@@ -58,8 +58,8 @@ const _ = { get: (o, p, dflt) => String(p).split('.').reduce((a, k) => (a == nul
 const card = loadCard(cardPath);
 const d = card.data || card;
 const entries = (d.character_book && d.character_book.entries) || [];
-const dlc = entries.filter(e => (e.comment || e.name || '').includes('[DLC]地下国度'));
-console.log('DLC 条目数:', dlc.length);
+const dlc = entries.filter(e => (e.comment || e.name || '').includes('[DLC]'));
+console.log('DLC 条目数(全部三 DLC):', dlc.length);
 
 async function runOne(name, content) {
   const out = [];
