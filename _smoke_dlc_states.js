@@ -1,4 +1,4 @@
-// 局势状态机全分支冒烟：5 档紧张度 × 起义/魔潮旗标组合，断言输出状态名
+// 地下国度状态机冒烟（并入纪元触发器版）：门标开关 × 5 档紧张度 × 起义/魔潮旗标
 const fs = require('fs');
 const cardPath = process.argv[2] || String.raw`G:\酒馆\编写模板\src\伊瑟利亚大陆\伊瑟利亚大陆3.7.png`;
 
@@ -42,12 +42,12 @@ function compile(content) {
 }
 const MOCK_BASE = JSON.parse(fs.readFileSync(String.raw`G:\酒馆\编写模板\src\伊瑟利亚大陆\_mock_stat.json`, 'utf-8'));
 
-function makeMock(tier, up, mo) {
+function makeMock(tier, gate, up, mo) {
   const s = JSON.parse(JSON.stringify(MOCK_BASE));
   s.$flags = s.$flags || {};
   s.$flags.紧张度 = { 当前值: 0, 等级: tier };
   s.世界 = s.世界 || {};
-  s.世界.地下国度 = { 起义: up, 魔潮: mo };
+  s.世界.地下国度 = gate ? { 开启: true, 起义: up, 魔潮: mo } : {};
   return s;
 }
 function mockGetvarOf(stat) {
@@ -69,12 +69,12 @@ const _ = { get: (o, p, dflt) => String(p).split('.').reduce((a, k) => (a == nul
 const card = loadCard(cardPath);
 const d = card.data || card;
 const entries = (d.character_book && d.character_book.entries) || [];
-const sm = entries.find(e => (e.comment || e.name || '').includes('局势状态机'));
-if (!sm) { console.log('✗ 状态机条目不在卡内'); process.exit(1); }
+const trig = entries.find(e => (e.comment || e.name || '').includes('纪元触发器'));
+if (!trig) { console.log('✗ 纪元触发器不在卡内'); process.exit(1); }
 
 async function render(stat) {
   const out = [];
-  const js = compile(sm.content);
+  const js = compile(trig.content);
   const fn = new Function('getvar', '_', 'print', 'out', 'stat_data', 'return (async () => {' + js + '\n})();');
   await fn(mockGetvarOf(stat), _, (...a) => out.push(a.join(' ')), out, stat);
   return out.join('');
@@ -82,25 +82,34 @@ async function render(stat) {
 
 (async () => {
   const cases = [
-    // [紧张度, 起义, 魔潮, 期望状态名]
-    ['平静期', 0, 0, '安稳期'],
-    ['暗流期', 0, 0, '隐忧期'],
-    ['动荡期', 0, 0, '奴隶鼠大起义'],
-    ['动荡期', 1, 0, '奴隶鼠大起义'],   // 旗标锁存：紧张度虽为动荡，起义闩锁一致
-    ['暗流期', 1, 0, '奴隶鼠大起义'],   // 旗标越级锁存：起义后紧张度回落仍维持
-    ['危机期', 1, 0, '魔潮渗透'],
-    ['危机期', 0, 1, '魔潮渗透'],       // 旗标越级锁存：魔潮先于紧张度发生
-    ['危机期', 0, 0, '魔潮渗透'],
-    ['决战期', 0, 0, '存亡期'],
-    ['决战期', 1, 1, '存亡期'],
-    ['未知档', 0, 0, '隐忧期'],          // 异常等级回退默认
+    // [紧张度, 门标, 起义, 魔潮, 期望状态名或 null=应零输出]
+    ['动荡期', false, 0, 0, null],       // 门标关：不渲染
+    ['平静期', true, 0, 0, '安稳期'],
+    ['暗流期', true, 0, 0, '隐忧期'],
+    ['动荡期', true, 0, 0, '奴隶鼠大起义'],
+    ['动荡期', true, 1, 0, '奴隶鼠大起义'],  // 旗标锁存
+    ['暗流期', true, 1, 0, '奴隶鼠大起义'],  // 旗标越级锁存
+    ['危机期', true, 1, 0, '魔潮渗透'],
+    ['危机期', true, 0, 1, '魔潮渗透'],      // 魔潮越级锁存
+    ['危机期', true, 0, 0, '魔潮渗透'],
+    ['决战期', true, 0, 0, '存亡期'],
+    ['决战期', true, 1, 1, '存亡期'],
+    ['未知档', true, 0, 0, '隐忧期'],        // 异常等级回退默认
   ];
   let fail = 0;
-  for (const [tier, up, mo, expect] of cases) {
-    const out = await render(makeMock(tier, up, mo));
-    const has = out.includes('当前局势: 【' + expect + '】');
-    if (!has) fail++;
-    console.log(has ? '  ✓' : '  ✗', `紧张度=${tier} 起义=${up} 魔潮=${mo} → 期望【${expect}】`, has ? '' : '→ 实际: ' + (out.match(/当前局势: 【[^】]*】/) || ['(无)'])[0]);
+  for (const [tier, gate, up, mo, expect] of cases) {
+    const out = await render(makeMock(tier, gate, up, mo));
+    const smMark = out.includes('地下国度·局势状态机（DLC）');
+    if (expect === null) {
+      const ok = !smMark;
+      if (!ok) fail++;
+      console.log(ok ? '  ✓' : '  ✗', `门标=关 紧张度=${tier} → 应零输出`, ok ? '' : '→ 实际渲染了状态机');
+    } else {
+      const has = smMark && out.includes('当前局势: 【' + expect + '】');
+      if (!has) fail++;
+      const actual = (out.match(/当前局势: 【[^】]*】/) || ['(未渲染)'])[0];
+      console.log(has ? '  ✓' : '  ✗', `门标=开 紧张度=${tier} 起义=${up} 魔潮=${mo} → 期望【${expect}】`, has ? '' : '→ 实际: ' + actual);
+    }
   }
   console.log('\n结果:', fail === 0 ? 'PASS 全绿' : `FAIL ${fail} 项`);
   process.exit(fail === 0 ? 0 : 1);
