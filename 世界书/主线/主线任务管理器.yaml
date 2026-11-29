@@ -24,42 +24,40 @@ async function safeGetWI(entryName) {
 }
 
 if (!isFloorZero) {
+  var maxDoneIdx = -1;   // 最高已完成章索引（序章=0，第一章=1…）
   var activeTaskName = null;
-  var hasCompleted = false;
 
+  // 单次遍历：追踪最高已完成章 + 当前进行中章（协议约定已完成任务保留在列表中）
   for (const taskName in tasks) {
     if (tasks.hasOwnProperty(taskName) && taskName.includes('当前主线')) {
       var taskInfo = tasks[taskName];
+      var match = taskName.match(/第(.+)章/);
+      var idx = -1;
+      if (taskName.includes('序章')) idx = 0;
+      else if (match && match[1]) idx = cnNums.indexOf(match[1]);
 
       if (taskInfo.状态 === '已完成') {
-        hasCompleted = true;
-        var match = taskName.match(/第(.+)章/);
-
-        if (match && match[1]) {
-          var currentIndex = cnNums.indexOf(match[1]);
-          if (currentIndex !== -1 && currentIndex < cnNums.length - 1) {
-            var nextNumStr = cnNums[currentIndex + 1];
-            var nextTaskName = '当前主线·第' + nextNumStr + '章';
-            %>
-            <%- await safeGetWI(nextTaskName) %>
-            <%
-          }
-          // 若已是最后一章，不输出任何新章节（可自行扩展结局提示）
-        } else if (taskName.includes('序章')) {
-          %>
-          <%- await safeGetWI('当前主线·第一章') %>
-          <%
-        }
-        // 发现已完成任务即停止循环，避免重复输出
-        break;
-      } else {
+        if (idx > maxDoneIdx) { maxDoneIdx = idx; }
+      } else if (idx >= 0 && !activeTaskName) {
         activeTaskName = taskName;
       }
     }
   }
 
-  // 没有已完成任务，则输出当前进行中的主线
-  if (!hasCompleted && activeTaskName) {
+  if (maxDoneIdx >= 0) {
+    // 输出最高已完成章的下一章（已是最后一章则不输出，可自行扩展结局提示）
+    if (maxDoneIdx === 0) {
+      %>
+      <%- await safeGetWI('当前主线·第一章') %>
+      <%
+    } else if (maxDoneIdx < cnNums.length - 1) {
+      var nextNumStr = cnNums[maxDoneIdx + 1];
+      %>
+      <%- await safeGetWI('当前主线·第' + nextNumStr + '章') %>
+      <%
+    }
+  } else if (activeTaskName) {
+    // 没有已完成章，则输出当前进行中的主线
     %>
     <%- await safeGetWI(activeTaskName) %>
     <%
