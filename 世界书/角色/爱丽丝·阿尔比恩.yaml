@@ -1,4 +1,4 @@
-<%
+<% if (!(getvar('前传DLC',{scope:'local'})||getvar('stat_data.世界.前传开启',{defaults:false}))) { %><%
 (function () {
 // 爱丽丝 · 根据紧张度切换「幼女/成熟」：紧张度>40（动荡期起）→ 成熟·织网者；平静/暗流（≤40）→ 天真幼女
 const _tensionNow = getvar('stat_data.$flags.紧张度.当前值', { defaults: 35 });
@@ -110,4 +110,4 @@ ${_alxStg === 1 ? _alxCombatM : '  战斗数据（非当前生涯期，按年龄
     - 持有唯一具有法理效力的真实遗嘱与王室秘库钥匙。`;
 if (_alxAge >= 0) print(`<爱丽丝_id64>\n${_usePost ? _爱丽丝成熟 : _爱丽丝幼女}${_alxAge >= 18 ? '\n  ◆时期动向（当前: ' + _alxS + '）: ' + (_alxT[_alxS] || '') : ''}\n</爱丽丝_id64>\n`);
 })();
-%>
+%><% } %>

@@ -1,0 +1,111 @@
+<%
+(function () {
+
+// ============================================================
+//  伊瑟利亚 · 神话级晋升试炼 & 法则制定检测（Lv20 锁级 → Lv21+ 神话级）
+//  ★ 晋升规则：
+//    1. 传说级顶峰为 Lv20，当经验值达到 Lv20 满值后【彻底锁级】，无法继续靠经验升级。
+//    2. 迈入神话级（Lv21+，原本仅有魔王与神明能触及的境界）的唯一方式：
+//       得到「本源意识」本身的认可——直面并击败本源意识降下的化身及其造物。
+//    3. 本源意识会根据挑战者的职业、流派与战力，创造出与之匹配的传说级顶峰分身/造物
+//       （例如：神明投影、真龙、或其他对应位格的本源化身）。
+//    4. 唯有通过生死考验并击败本源化身及其造物，掉落并获得唯一晋升信物「本源的认可」，
+//       方可打破 Lv20 枷锁晋升神话级（Lv21+）。若未通过考验，则永远无法晋升。
+//    5. 晋升神话级后便可制定「法则」：唯有神明及远古古神能够执掌的世界底层规则改写伟力
+//       （如改写周围空间重力、法则持续期间范围内双方绝对不死且死亡强制回溯等）。
+// ============================================================
+
+var _主角 = getvar('stat_data.主角', { defaults: {} });
+var _同伴 = getvar('stat_data.同伴', { defaults: {} });
+
+function _hasLaw(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  return Object.keys(obj).filter(function(k) { return k && k !== '$meta' && k !== '暂无'; }).length > 0;
+}
+
+function _hasOriginRecognition(charObj) {
+  try { return JSON.stringify(charObj || {}).indexOf('本源的认可') >= 0; } catch (e) { return false; }
+}
+
+function _totalLv(charObj) {
+  if (!charObj) return 0;
+  var lv = Number((charObj.基础状态 && charObj.基础状态.总等级) || charObj.总等级 || charObj.等级 || 0);
+  if (lv > 0) return lv;
+  var jobs = charObj.职业 || (charObj.基础信息 && charObj.基础信息.职业) || {};
+  if (typeof jobs === 'object') {
+    var sum = 0;
+    for (var k in jobs) {
+      var v = jobs[k];
+      if (typeof v === 'number') sum += v;
+      else if (v && typeof v === 'object' && v.等级) sum += Number(v.等级) || 0;
+    }
+    return sum;
+  }
+  return 0;
+}
+
+function _isLv20ExpFull(charObj) {
+  var exp = charObj && charObj.基础状态 && charObj.基础状态.经验值;
+  if (!exp) return false;
+  var cur = Number(exp.当前 || 0);
+  var req = Number(exp.升级所需 || 48992);
+  return req > 0 && cur >= req;
+}
+
+function _checkMythic(name, charObj, pathPrefix, lawPatch) {
+  var lv = _totalLv(charObj);
+  var hasToken = _hasOriginRecognition(charObj);
+
+  // 阶段一：达到传说级顶峰 Lv20 且尚未持有「本源的认可」
+  if (lv === 20 && !hasToken) {
+    var fullTip = _isLv20ExpFull(charObj)
+      ? '（经验已达 Lv20 满值并已被规则锁定，无法继续升级）'
+      : '（达到 Lv20 满经验后将被规则锁定，无法直接升至 Lv21）';
+    return '<神话晋升试炼指令>\n' +
+      '  【传说顶峰枷锁 · 本源试炼】' + name + ' 当前处于传说级顶峰 Lv20' + fullTip + '，尚未持有「本源的认可」。\n' +
+      '  晋升条件：神话级（Lv21+）是仅有魔王与神明能触及的境界，必须得到「本源意识」本身的认可方可晋升。\n' +
+      '  试炼机制：当 ' + name + ' 主动寻求突破或经验满值触发本源共鸣时，本源意识将创造出与 ' + name + ' 实力匹配的传说级顶峰化身及其造物（例如：神明投影、真龙等）。\n' +
+      '  晋升结算：严禁跳过考验直接升至 Lv21！唯有正面击败本源化身及其造物后，方可掉落唯一关键物品「本源的认可」（写入物品栏），借助「本源的认可」打破 Lv20 枷锁迈入神话级。\n' +
+      '</神话晋升试炼指令>\n';
+  }
+
+  // 阶段二：已突破至神话级 Lv21+ 且尚无法则
+  if (lv >= 21) {
+    var lawObj = pathPrefix === '主角'
+      ? ((charObj.资产与能力 && charObj.资产与能力.法则) || charObj.法则)
+      : charObj.法则;
+    if (_hasLaw(lawObj)) return '';
+    return '<法则制定指令>\n' +
+      '  【神话级突破 · 执掌法则】' + name + ' 已凭借「本源的认可」跨越 20 级凡俗与传说之巅（当前总等级 Lv' + lv + '），正式踏入仅有魔王与神明方能触及的「神话级」！\n' +
+      '  规则说明：法则不同于史诗级奥义（爆发大招）与传说级权能（自悟秘技/领域），而是远古时期仅有古神与神明才能达成的「世界底层规则改写伟力」——在自身周围强行制定一条凌驾于物理、生死或因果之上的绝对律令（例：改写周围空间重力、法则持续期间范围内双方不死且死亡强制回溯等）。\n' +
+      '  写入方式（MVU JSONPatch）：\n' +
+      '    { "op": "insert", "path": "' + pathPrefix + '/' + lawPatch + '/法则名", "value": { "范围": "...", "真意": "...", "规则改写": "...", "制约": "..." } }\n' +
+      '  同时在本轮回复正文中，必须使用以下标签输出法则制定仪式（前端将渲染神话级神碑面板并自动播放音效）：\n' +
+      '<法则>\n' +
+      '  法则名: XXX\n' +
+      '  制定者: ' + name + '\n' +
+      '  位格: 神话级 · 神明律令\n' +
+      '  范围: 例如 半径百米 / 视界之内\n' +
+      '  持续: 例如 3回合 / 专注维持\n' +
+      '  真意: 法则诞生的本源意象与古神级威压描写\n' +
+      '  规则改写: 对周围空间、物理、生死或因果施加的绝对规则效力\n' +
+      '  制约: 制定或维持该法则必须遵循的边界、反噬或代价\n' +
+      '</法则>\n' +
+      '</法则制定指令>\n';
+  }
+  return '';
+}
+
+var _out = [];
+var _pOut = _checkMythic('主角', _主角, '主角', '资产与能力.法则');
+if (_pOut) _out.push(_pOut);
+for (var _cn in _同伴) {
+  if (!_同伴.hasOwnProperty(_cn)) continue;
+  var _cOut = _checkMythic(_cn, _同伴[_cn], '同伴.' + _cn, '法则');
+  if (_cOut) _out.push(_cOut);
+}
+if (_out.length) {
+  print('<神话晋升与法则检测>\n' + _out.join('') + '</神话晋升与法则检测>\n');
+}
+})();
+%>

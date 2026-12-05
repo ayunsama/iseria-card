@@ -5,6 +5,9 @@
 部署物/
 部署备份/
 
+# 立绘原图/生成候选不入库（最终成品在图床 iseria-avatars）
+立绘/
+
 # CG 素材大文件不入库（图已托管 iseria-avatars@main/scenes，脚本含 seed 可复现）
 CG/成品/
 CG/上传jpg/

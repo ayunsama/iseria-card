@@ -387,22 +387,42 @@
         var BEAST_AVATAR_BASE = 'https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/';
         var BEAST_AVATARS = [
             // [文件名, 关键词…]（长关键词优先匹配，命中任一即使用）
-            ['direwolf.png', '魔狼', '恐狼', '影狼', '血狼'],
-            ['wolf.png', '狼'],
-            ['bear.png', '熊'],
-            ['tiger.png', '虎'],
-            ['leopard.png', '豹'],
-            ['boar.png', '野猪', '獠猪', '豕'],
-            ['serpent.png', '巨蛇', '大蛇', '蛇'],
-            ['centipede.png', '蜈蚣', '百足'],
-            ['spider.png', '蜘蛛', '蛛'],
-            ['lizard.png', '蜥'],
-            ['eagle.png', '鹰', '隼', '鹫'],
-            ['goblin.png', '哥布林', '地精'],
-            ['skeleton.png', '骷髅', '骸骨', '白骨'],
-            ['undead.png', '亡灵', '亡魂', '尸妖'],
-            ['ghost.png', '幽灵', '幽魂', '怨灵', '鬼魂'],
-            ['slime.png', '史莱姆', '软泥', '粘液怪'],
+            ['direwolf.jpg', '魔狼', '恐狼', '影狼', '血狼'],
+            ['wolf.jpg', '狼'],
+            ['bear.jpg', '熊'],
+            ['tiger.jpg', '虎'],
+            ['leopard.jpg', '豹'],
+            ['boar.jpg', '野猪', '獠猪', '豕'],
+            ['serpent.jpg', '巨蛇', '大蛇', '蛇'],
+            ['centipede.jpg', '蜈蚣', '百足'],
+            ['spider.jpg', '蜘蛛', '蛛'],
+            ['lizard.jpg', '蜥'],
+            ['eagle.jpg', '鹰', '隼', '鹫'],
+            ['goblin.jpg', '哥布林', '地精'],
+            ['skeleton.jpg', '骷髅', '骸骨', '白骨'],
+            ['undead.jpg', '亡灵', '亡魂', '尸妖'],
+            ['ghost.jpg', '幽灵', '幽魂', '怨灵', '鬼魂'],
+            ['slime.jpg', '史莱姆', '软泥', '粘液怪'],
+            // ── BOSS 级魔物（独立立绘）──
+            ['jun_shen_core.jpg', '军神核心'],
+            ['yuan_shi_mu_ti.jpg', '渊蚀母体'],
+            ['duan_lie_mai_dong.jpg', '断裂的脉动'],
+            ['dian_zhong_shu.jpg', '殿中枢管理核心', '殿中枢'],
+            ['zhong_li_ju_he.jpg', '重力聚合体'],
+            ['chen_zhong_zhi_ling.jpg', '沉钟之灵'],
+            ['shou_ling_sheng_tu.jpg', '守陵圣徒残响', '守陵圣徒'],
+            ['dang_an_zhu_guan.jpg', '档案主管'],
+            ['wu_guang_dao_ying.jpg', '无光倒影之噬', '倒影之噬'],
+            ['mu_ying.jpg', '艾尔洛维安的暮影', '暮影'],
+            ['shuang_xue_jiu_tou.jpg', '霜血九头蛇', '九头蛇'],
+            ['a_zi_tai_la.jpg', '阿兹·泰拉', '阿兹泰拉'],
+            ['shi_jia.jpg', '蚀甲'],
+            ['wu_hao.jpg', '雾嚎'],
+            ['xiu_long.jpg', '朽龙'],
+            ['zhen_di_yu_she.jpg', '震地羽蛇'],
+            ['chi_yan_tian_xing.jpg', '赤岩天星'],
+            ['yuan_xue_gu_shu.jpg', '源血古树'],
+            ['yuan_ni_tun_shi.jpg', '渊泥吞噬者']
         ];
         function beastAvatarOf(name) {
             if (!name) return '';
@@ -435,6 +455,7 @@
             var t = m[1];
             var g = function(re){var x=t.match(re);return x?x[1]:'';};
             r.name=g(/\[名称\|([^\]]+)\]/);
+            r.img=g(/\[图链\|([^\]]+)\]/);
             r.type=g(/\[种类\|([^\]]+)\]/);
             r.race=g(/\[种族\|([^\]]+)\]/);
             r.tier=g(/\[等阶\|([^\]]+)\]/);
@@ -1076,7 +1097,7 @@
             var pct = d.hpMax>0?(d.hpCur/d.hpMax*100):0;
             var h = '<div class="scroll-panel"><div class="scroll-border"><div class="scroll-inner">';
             h+='<div class="corner-deco c-tl"></div><div class="corner-deco c-tr"></div><div class="corner-deco c-bl"></div><div class="corner-deco c-br"></div>';
-            var _avE = beastAvatarOf(d.name);
+            var _avE = d.img || beastAvatarOf(d.name);
             h+='<div class="panel-head">';
             h+= _avE ? ('<div class="head-avatar"><img src="'+_avE+'" alt="" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>') : ('<div class="head-icon">'+typeIco(d.type)+'</div>');
             h+='<div class="head-name">'+(d.name||'未知敌人')+'</div>';

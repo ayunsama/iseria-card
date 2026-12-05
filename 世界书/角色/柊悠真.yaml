@@ -1,4 +1,4 @@
-<%
+<% if (!(getvar('前传DLC',{scope:'local'})||getvar('stat_data.世界.前传开启',{defaults:false}))) { %><%
 (function () {
 // 柊悠真 · 根据紧张度切换「普通大学生/幕后执棋者」：紧张度>40（动荡期起）→ 成长后·超凡级；平静/暗流（≤40）→ 普通大学生
 const _tensionNow = getvar('stat_data.$flags.紧张度.当前值', { defaults: 35 });
@@ -93,4 +93,4 @@ const _柊悠真成长后 = `幕后的执棋者·柊悠真（成长后·超凡�
     - 针对特定强敌的"特攻解法"`;
 print(`<柊悠真_id9>\n${_usePost ? _柊悠真成长后 : _柊悠真成长前}\n</柊悠真_id9>\n`);
 })();
-%>
+%><% } %>

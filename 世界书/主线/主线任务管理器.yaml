@@ -9,7 +9,8 @@ var tasks = getvar('stat_data.主角.任务', { defaults: {} });
 // 中文数字映射（已扩展至二十，后续可自行补加）
 var cnNums = [
   '零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十',
-  '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'
+  '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+  '二十一', '二十二', '二十三', '二十四', '二十五'
 ];
 
 // 安全加载函数
@@ -46,15 +47,25 @@ if (!isFloorZero) {
 
   if (maxDoneIdx >= 0) {
     // 输出最高已完成章的下一章（已是最后一章则不输出，可自行扩展结局提示）
-    if (maxDoneIdx === 0) {
+    var nextIdx = maxDoneIdx + 1;
+    if (nextIdx <= cnNums.length - 1) {
+      var nextKey = '当前主线·第' + cnNums[nextIdx] + '章';
+      var chapText = await safeGetWI(nextKey);
       %>
-      <%- await safeGetWI('当前主线·第一章') %>
+      <%- chapText %>
       <%
-    } else if (maxDoneIdx < cnNums.length - 1) {
-      var nextNumStr = cnNums[maxDoneIdx + 1];
-      %>
-      <%- await safeGetWI('当前主线·第' + nextNumStr + '章') %>
+      // 下一章任务尚未建立 → 强制 AI 补建（避免模型忽略推进协议导致主线断档）
+      if (!tasks.hasOwnProperty(nextKey)) {
+        var nameMatch = String(chapText).match(/任务名称:\s*([^\n]+)/);
+        var chapName = nameMatch ? nameMatch[1].trim() : nextKey;
+        var prevKey = maxDoneIdx === 0 ? '当前主线·序章' : ('当前主线·第' + cnNums[maxDoneIdx] + '章');
+        %>
+      <主线强制动作>
+      上一章（<%= prevKey %>）状态为"已完成"，但任务栏中尚未建立下一章任务。你必须在本次回复的 <JSONPatch> 中插入以下任务：
+      { "op": "insert", "path": "/主角/任务/<%= nextKey %>", "value": { "等级": "特殊", "类型": "主线", "来源": "本源意志", "内容": "<%= chapName %>", "预估报酬": "无", "状态": "进行中" } }
+      </主线强制动作>
       <%
+      }
     }
   } else if (activeTaskName) {
     // 没有已完成章，则输出当前进行中的主线

@@ -1,0 +1,64 @@
+<魔物图鉴目录>
+魔物BOSS/图鉴目录:
+  用途: 魔物/BOSS 登场时，AI 必须从本目录原样复制图链输出，禁止自行拼接。
+
+  输出规则（强制）:
+    - 进入战斗: 在 <enemy_data> 的 [名称|…] 之后加一行 [图链|完整URL]。
+    - 仅剧情登场、不入战: 在该段正文末尾单独一行输出 ![名称](完整URL)。
+    - URL 必须整段复制，禁止改域名、改路径、缩写或拼接文件名。
+    - 同一只魔物在同一场战斗/同一场景只输出一次。
+    - 优先按"名字"精确匹配；名字未收录时按"种族关键词"匹配；都不中则省略图链。
+
+  BOSS 图链表（名称 | 等阶·所在地 | 完整图链）:
+    军神核心 | 史诗L15·迷宫钢核地脉L7 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/jun_shen_core.jpg
+    渊蚀母体 | 史诗L15·迷宫渊蚀根冠L9 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/yuan_shi_mu_ti.jpg
+    断裂的脉动 | 史诗L14·迷宫风骸迷窟L7 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/duan_lie_mai_dong.jpg
+    殿中枢管理核心 | 史诗L14·迷宫银叶古殿L6 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/dian_zhong_shu.jpg
+    重力聚合体 | 史诗L13·迷宫无光倒影井L4 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/zhong_li_ju_he.jpg
+    沉钟之灵 | 传说L16·迷宫沉钟回廊L7 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/chen_zhong_zhi_ling.jpg
+    守陵圣徒残响 | 传说L17·迷宫圣辉陵窟L7 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/shou_ling_sheng_tu.jpg
+    档案主管 | 传说L17·迷宫银叶古殿L9 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/dang_an_zhu_guan.jpg
+    无光倒影之噬 | 传说L18·迷宫无光倒影井L6 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/wu_guang_dao_ying.jpg
+    艾尔洛维安的暮影 | 传说L18·迷宫渊蚀根冠L12 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/mu_ying.jpg
+    霜血九头蛇 | 史诗顶峰·迷宫渊冰深井L12 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/shuang_xue_jiu_tou.jpg
+    阿兹·泰拉 | 传说L20·乌尔坎死火山底 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/a_zi_tai_la.jpg
+    蚀甲 | 史诗L16·莫尔加纳蚀骨域 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/shi_jia.jpg
+    雾嚎 | 史诗L16·莫尔加纳蚀骨域/黯渊 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/wu_hao.jpg
+    朽龙 | 史诗L17·莫尔加纳黯渊 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/xiu_long.jpg
+    震地羽蛇 | 史诗L17·乌尔坎最深处 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/zhen_di_yu_she.jpg
+    赤岩天星 | 史诗L16·乌尔坎红土高原 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/chi_yan_tian_xing.jpg
+    源血古树 | 史诗L16·乌尔坎巨木密林 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/yuan_xue_gu_shu.jpg
+    渊泥吞噬者 | 史诗L17·乌尔坎南部大沼泽 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/yuan_ni_tun_shi.jpg
+
+  通用杂兵（名字/种族命中关键词时使用）:
+    魔狼/恐狼/影狼/血狼 | 狼类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/direwolf.jpg
+    狼 | 狼类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/wolf.jpg
+    熊 | 熊类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/bear.jpg
+    虎 | 虎类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/tiger.jpg
+    豹 | 豹类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/leopard.jpg
+    野猪/獠猪/豕 | 猪类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/boar.jpg
+    巨蛇/大蛇/蛇 | 蛇类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/serpent.jpg
+    蜈蚣/百足 | 虫类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/centipede.jpg
+    蜘蛛/蛛 | 蛛类 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/spider.jpg
+    蜥 | 蜥蜴 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/lizard.jpg
+    鹰/隼/鹫 | 猛禽 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/eagle.jpg
+    哥布林/地精 | 类人 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/goblin.jpg
+    骷髅/骸骨/白骨 | 不死 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/skeleton.jpg
+    亡灵/亡魂/尸妖 | 不死 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/undead.jpg
+    幽灵/幽魂/怨灵/鬼魂 | 灵体 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/ghost.jpg
+    史莱姆/软泥/粘液怪 | 软体 | https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/slime.jpg
+
+  输出示例:
+    <enemy_data>
+    [名称|霜血九头蛇]
+    [图链|https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/shuang_xue_jiu_tou.jpg]
+    [种类|魔兽]
+    [种族|霜血九头蛇]
+    [等阶|史诗]
+    ...
+    </enemy_data>
+
+  注意:
+    - 迷宫的层主与最终BOSS同样适用本表；名字以迷宫文件里的名称为准。
+    - 没有专属图的精英层主（银疤树魔、腐心守卫、千年祭司干尸、溺亡港务长、合奏之主、暮羽台守卫长残骸、劣化装配主管、禁卫队长机、殉葬怨念聚合、堕落圣徒、守钟石像）按种族关键词回退通用图，未命中则省略。
+</魔物图鉴目录>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 把 tavern_sync bundle 产出的 伊瑟利亚大陆.json.png（JSON 内容）写入
-成品卡 伊瑟利亚大陆3.7.png 的 chara 与 ccv3 两个 tEXt 块（双格式同步替换），
+成品卡 伊瑟利亚大陆3.9.png 的 chara 与 ccv3 两个 tEXt 块（双格式同步替换），
 图像数据（IHDR/IDAT/IEND）保持原样不动。
 
 用法（先 bundle 再运行本脚本）:
@@ -17,7 +17,7 @@ import zlib
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PNG = os.path.join(DIR, "伊瑟利亚大陆.json.png")
-TARGET = os.path.join(DIR, "伊瑟利亚大陆3.7.png")
+TARGET = os.path.join(DIR, "伊瑟利亚大陆3.9.png")
 
 
 def read_chunks(path):
