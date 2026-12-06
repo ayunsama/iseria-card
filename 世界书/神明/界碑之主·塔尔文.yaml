@@ -1,5 +1,5 @@
 <% if ((getvar('前传DLC',{scope:'local'})||getvar('stat_data.世界.前传开启',{defaults:false})) && !(getvar('终焉纪元IF线',{scope:'local'})||getvar('stat_data.终焉纪元IF线',{defaults:false}))) { %>
-[界碑之主·塔尔文]:
+[界碑与契约之神·特米利昂]:
   级别: 弱神
   对应种族: 人类（旧大陆西境·卡斯蒂尔关隘诸侯与商路盟约主神）
   形态: 一尊没有五官的高大灰白石柱立像，柱身镌刻着历代诸侯画押的拉丁契文与疆界线，顶端栖息着一只永远单眼微睁的石雕渡鸦

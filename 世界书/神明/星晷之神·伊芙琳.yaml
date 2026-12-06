@@ -1,5 +1,5 @@
 <% if ((getvar('前传DLC',{scope:'local'})||getvar('stat_data.世界.前传开启',{defaults:false})) && !(getvar('终焉纪元IF线',{scope:'local'})||getvar('stat_data.终焉纪元IF线',{defaults:false}))) { %>
-[星晷之神·伊芙琳]:
+[星晷与航路之神·阿斯特蕾娅]:
   级别: 弱神
   对应种族: 人类（旧大陆西境北端·诺德维克伯国与内河航海者主神）
   形态: 一位披着深蓝星象长袍、手持黄铜星盘与沙漏的守夜人少女剪影，瞳孔中倒映着清晰的北境星轨，衣摆仿佛浸在微凉湖水中
