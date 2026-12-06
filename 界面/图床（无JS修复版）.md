@@ -39,7 +39,6 @@
   font-weight: bold;
   text-shadow: 1px 1px 3px rgba(0,0,0,.8);
 }
-
 .location-card[data-location="乌尔加特"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E4%B9%8C%E5%B0%94%E5%8A%A0%E7%89%B9.jpg");}
 .location-card[data-location="克洛恩港"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E5%85%8B%E6%B4%9B%E6%81%A9%E6%B8%AF.jpg");}
 .location-card[data-location="冒险者公会"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E5%86%92%E9%99%A9%E8%80%85%E5%85%AC%E4%BC%9A.jpg");}
@@ -105,7 +104,6 @@
 .location-card[data-location="风骸迷窟"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E9%A3%8E%E9%AA%B8%E8%BF%B7%E7%AA%9F.jpg");}
 .location-card[data-location="魔王巢穴"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E9%AD%94%E7%8E%8B%E5%B7%A2%E7%A9%B4.jpg");}
 .location-card[data-location="鹰巢镇"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E9%B9%B0%E5%B7%A2%E9%95%87.jpg");}
-
 /* ===== 补齐：P0 漏项 + 小世界六境 + 阿尔比恩四境（65 → 78） ===== */
 /* 白崖城 */
 .location-card[data-location="白崖城"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E7%99%BD%E5%B4%96%E5%9F%8E.jpg");}
