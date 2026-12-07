@@ -387,7 +387,7 @@
         var rawData = (document.getElementById('iseria-npc-raw') || {}).textContent || '';
 
         /* ================= 内置图鉴头像词典（名字关键词 → 头像文件） ================= */
-        var BEAST_AVATAR_BASE = 'https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@cdce185/beasts/';
+        var BEAST_AVATAR_BASE = 'https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@294c8a1/beasts/';
         var BEAST_AVATARS = [
             // [文件名, 关键词…]（长关键词优先匹配，命中任一即使用）
             ['direwolf.jpg', '魔狼', '恐狼', '影狼', '血狼'],
