@@ -15,7 +15,10 @@ import { execFileSync, execSync } from 'node:child_process';
 const CARD_REPO = 'G:/酒馆/编写模板/src/伊瑟利亚大陆';
 const YISELIYA_REPO = 'C:/Users/admin/.gemini/antigravity/scratch/yiseliya-check';
 const ISERIA_UI_CLONE = 'G:/酒馆/编写模板/iseria-ui-clone';
-const ST_USER_DIR = 'G:/酒馆/SillyTavern/data/default-user';
+const CLIENT_DIRS = [
+  { label: 'SillyTavern', dir: 'G:/酒馆/SillyTavern/data/default-user' },
+  { label: 'TauriTavern', dir: process.env.APPDATA ? path.join(process.env.APPDATA, 'com.tauritavern.client', 'data', 'default-user') : '' },
+];
 
 const PNG_PATH = path.join(CARD_REPO, '伊瑟利亚大陆3.9.png');
 const THEME_PATH = path.join(CARD_REPO, '伊瑟利亚·羊皮纸手卷.json');
@@ -107,20 +110,22 @@ execFileSync('node', [VALIDATOR, PNG_PATH], { stdio: 'inherit' });
 const card = parsePngCard(PNG_PATH);
 const d = card.data || card;
 
-// 2. 同步到本地 SillyTavern（角色卡 PNG + 世界书 JSON + 羊皮纸主题）
-console.log('=== [Step 2] 同步到本地 SillyTavern ===');
-if (fs.existsSync(ST_USER_DIR)) {
-  const stChar = path.join(ST_USER_DIR, 'characters', '伊瑟利亚大陆3.9.png');
-  const stWorld = path.join(ST_USER_DIR, 'worlds', '伊瑟利亚3.9.json');
-  const stTheme = path.join(ST_USER_DIR, 'themes', '伊瑟利亚·羊皮纸手卷.json');
+// 2. 同步到本地 SillyTavern 与 TauriTavern（角色卡 PNG + 世界书 JSON + 羊皮纸主题）
+console.log('=== [Step 2] 同步到本地 SillyTavern & TauriTavern ===');
+const wbObj = toStandaloneWorldbook(d.character_book?.entries || []);
+const wbStr = JSON.stringify(wbObj, null, 2);
+for (const client of CLIENT_DIRS) {
+  if (!client.dir || !fs.existsSync(client.dir)) continue;
+  const stChar = path.join(client.dir, 'characters', '伊瑟利亚大陆3.9.png');
+  const stWorld = path.join(client.dir, 'worlds', '伊瑟利亚3.9.json');
+  const stTheme = path.join(client.dir, 'themes', '伊瑟利亚·羊皮纸手卷.json');
   fs.mkdirSync(path.dirname(stChar), { recursive: true });
   fs.mkdirSync(path.dirname(stWorld), { recursive: true });
   fs.mkdirSync(path.dirname(stTheme), { recursive: true });
   fs.copyFileSync(PNG_PATH, stChar);
-  const wbObj = toStandaloneWorldbook(d.character_book?.entries || []);
-  fs.writeFileSync(stWorld, JSON.stringify(wbObj, null, 2), 'utf8');
+  fs.writeFileSync(stWorld, wbStr, 'utf8');
   if (fs.existsSync(THEME_PATH)) fs.copyFileSync(THEME_PATH, stTheme);
-  console.log(`  ✅ 已同步本地酒馆: 角色卡(${fs.statSync(stChar).size}B) / 世界书(${Object.keys(wbObj.entries).length}条) / 主题`);
+  console.log(`  ✅ 已同步 ${client.label}: 角色卡(${fs.statSync(stChar).size}B) / 世界书(${Object.keys(wbObj.entries).length}条) / 主题`);
 }
 
 // 3. 同步本地 iseria-ui 副克隆
