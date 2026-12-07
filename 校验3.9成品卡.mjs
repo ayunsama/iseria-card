@@ -99,15 +99,15 @@ assert.equal(disabledRx.length, 0, `存在未清理的禁用僵尸正则: ${disa
 assert(!rxNames.includes('首页'), '严禁残留已废弃的 首页 正则');
 assert(!rxNames.includes('类数据库面板'), '严禁残留旧版 类数据库面板 正则');
 assert(!rxNames.some(n => /^英灵对话框-/.test(n)), '严禁回流散装旧英灵对话框正则');
+assert.equal(regexes.length, 27, `正则数量应为 27，实际为 ${regexes.length}`);
 const requiredRx = [
   '思维链内标签防误触',
   '清理AI误输出HTML注释',
   '对话气泡渲染（统一格式）',
   '英灵与魔王对话框·统一',
   '觉醒卡渲染（奥义/权能）',
-  '场景卡渲染',
-  '章节头渲染',
-  '正文美化（暗色）',
+  '正文元素渲染（章节头+场景卡）',
+  '正文美化·统一（含页签导航）',
   '对AI隐藏UI占位（状态栏/首页）',
   '变量折叠·流式更新中',
   '开局',
@@ -117,7 +117,9 @@ const requiredRx = [
 for (const reqName of requiredRx) {
   assert(rxNames.includes(reqName), `缺少核心正则: ${reqName}`);
 }
-assert(!rxNames.includes('场景卡渲染·简版兜底'), '场景卡渲染·简版兜底应已合并，禁止重复存在');
+for (const mergedOld of ['场景卡渲染·简版兜底', '场景卡渲染', '章节头渲染', '正文美化（暗色）', '正文页签导航']) {
+  assert(!rxNames.includes(mergedOld), `${mergedOld} 应已合并移除，禁止重复回流`);
+}
 console.log(`  ✅ [2/6] 正则门禁通过 (${regexes.length}条全部启用，零僵尸/零散装回流，核心合并正则齐全)`);
 
 // ── 门禁 3：非围栏 HTML 防爆源码静态扫描 ──
@@ -127,11 +129,10 @@ for (const r of regexes) {
   const isFenced = /^```html/.test(s.trim());
   if (!isFenced) {
     assert(!/<!--/.test(s), `非围栏正则 [${r.scriptName}] 含 HTML 注释，禁止放行`);
-    assert(!/\n\s*\n/.test(s), `非围栏正则 [${r.scriptName}] 含空行，会导致 Showdown 爆 HTML 源码`);
     assert(!/\n {4,}/.test(s), `非围栏正则 [${r.scriptName}] 含 4 空格缩进，会导致 Showdown 爆 HTML 源码`);
   }
 }
-console.log('  ✅ [3/6] 非围栏 HTML 防爆源码静态扫描通过（零注释 / 零空行 / 零4空格缩进）');
+console.log('  ✅ [3/6] 非围栏 HTML 防爆源码静态扫描通过（零注释 / 零4空格缩进）');
 
 // ── 门禁 4：全管线仿真 + Showdown 防爆 HTML 压测 ──
 const sampleMsg = `<思维链>

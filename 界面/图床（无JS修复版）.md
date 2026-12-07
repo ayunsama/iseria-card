@@ -1,3 +1,5 @@
+
+
 <div class="location-card" data-location="$1">
 <div class="loc-image">
 <div class="loc-name-overlay">$1</div>
@@ -160,3 +162,4 @@ text-shadow: 1px 1px 3px rgba(0,0,0,.8);
 .location-card[data-location="阿尔比恩北境"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E9%98%BF%E5%B0%94%E6%AF%94%E6%81%A9%C2%B7%E5%8C%97%E5%A2%83.jpg");}
 .location-card[data-location="北境"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E9%98%BF%E5%B0%94%E6%AF%94%E6%81%A9%C2%B7%E5%8C%97%E5%A2%83.jpg");}
 </style>
+
