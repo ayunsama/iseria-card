@@ -1,11 +1,11 @@
-// 伊瑟利亚 · 桥接脚本 — 远程加载器（缓存优先模式）
-// 真实代码: github.com/ayunsama/iseria-ui@main/scripts/桥接脚本.js
+// 伊瑟利亚 · 产业结算脚本 — 远程加载器（缓存优先模式）
+// 真实代码: github.com/ayunsama/iseria-ui@main/scripts/产业结算脚本.js
 // 策略: localStorage缓存秒启动(离线可用) + 后台检查更新提示刷新 + CDN三镜像容灾
-const _yzKey = 'iseria_cache_桥接脚本';
+const _yzKey = 'iseria_cache_产业结算脚本';
 const _yzMirrors = [
-  'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/桥接脚本.js',
-  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/桥接脚本.js',
-  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/桥接脚本.js',
+  'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/产业结算脚本.js',
+  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/产业结算脚本.js',
+  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/产业结算脚本.js',
 ];
 async function _yzRun(_code, _src) {
   try {
@@ -22,7 +22,7 @@ try { _yzCached = localStorage.getItem(_yzKey); } catch (_e) {}
 let _yzBooted = false;
 if (_yzCached) {
   _yzBooted = await _yzRun(_yzCached, '本地缓存');
-  if (_yzBooted) console.info('[伊瑟利亚外链脚本] 桥接脚本 缓存启动成功（后台检查更新中）');
+  if (_yzBooted) console.info('[伊瑟利亚外链脚本] 产业结算脚本 缓存启动成功（后台检查更新中）');
   else try { localStorage.removeItem(_yzKey); } catch (_e) {}
 }
 if (!_yzBooted) {
@@ -34,10 +34,10 @@ if (!_yzBooted) {
       const _code = await _r.text();
       try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
       _yzBooted = await _yzRun(_code, 'CDN');
-      if (_yzBooted) { console.info('[伊瑟利亚外链脚本] 桥接脚本 加载成功'); break; }
+      if (_yzBooted) { console.info('[伊瑟利亚外链脚本] 产业结算脚本 加载成功'); break; }
     } catch (_e) { _yzErr = _e; console.warn('[伊瑟利亚外链脚本] 镜像失败:', _yzUrl, _e); }
   }
-  if (!_yzBooted) toastr.error('桥接脚本 外链加载失败：' + (_yzErr?.message || _yzErr) + '（三个镜像均不可达且无可用缓存，请检查网络）', '伊瑟利亚脚本');
+  if (!_yzBooted) toastr.error('产业结算脚本 外链加载失败：' + (_yzErr?.message || _yzErr) + '（三个镜像均不可达且无可用缓存，请检查网络）', '伊瑟利亚脚本');
 } else {
   (async () => {
     for (const _yzUrl of _yzMirrors) {

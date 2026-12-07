@@ -380,8 +380,9 @@
 <body>
     <div id="content"><div class="loading">— 古卷展开中 —</div></div>
 
+    <script type="text/plain" id="iseria-npc-raw">$1</script>
     <script>
-        var rawData = `$1`;
+        var rawData = (document.getElementById('iseria-npc-raw') || {}).textContent || '';
 
         /* ================= 内置图鉴头像词典（名字关键词 → 头像文件） ================= */
         var BEAST_AVATAR_BASE = 'https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/beasts/';

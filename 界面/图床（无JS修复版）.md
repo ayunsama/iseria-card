@@ -1,43 +1,43 @@
 <div class="location-card" data-location="$1">
-  <div class="loc-image">
-    <div class="loc-name-overlay">$1</div>
-  </div>
+<div class="loc-image">
+<div class="loc-name-overlay">$1</div>
+</div>
 </div>
 <style>
 .location-card {
-  max-width: 600px;
-  margin: 16px auto;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,.3);
-  border: 1px solid rgba(255,255,255,.1);
-  background: #1a1a1a;
+max-width: 600px;
+margin: 16px auto;
+border-radius: 8px;
+overflow: hidden;
+box-shadow: 0 4px 15px rgba(0,0,0,.3);
+border: 1px solid rgba(255,255,255,.1);
+background: #1a1a1a;
 }
 .location-card .loc-image {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background-color: #2a2a2a;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  transition: transform .5s ease;
+position: relative;
+width: 100%;
+aspect-ratio: 16 / 9;
+background-color: #2a2a2a;
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+transition: transform .5s ease;
 }
 .location-card .loc-image:hover {
-  transform: scale(1.03);
+transform: scale(1.03);
 }
 .location-card .loc-name-overlay {
-  position: absolute;
-  box-sizing: border-box;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  padding: 20px 16px 12px;
-  background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,0));
-  color: #fff;
-  font-size: 1.2em;
-  font-weight: bold;
-  text-shadow: 1px 1px 3px rgba(0,0,0,.8);
+position: absolute;
+box-sizing: border-box;
+bottom: 0;
+left: 0;
+width: 100%;
+padding: 20px 16px 12px;
+background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,0));
+color: #fff;
+font-size: 1.2em;
+font-weight: bold;
+text-shadow: 1px 1px 3px rgba(0,0,0,.8);
 }
 .location-card[data-location="乌尔加特"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E4%B9%8C%E5%B0%94%E5%8A%A0%E7%89%B9.jpg");}
 .location-card[data-location="克洛恩港"] .loc-image {background-image:url("https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/scenes/%E5%85%8B%E6%B4%9B%E6%81%A9%E6%B8%AF.jpg");}

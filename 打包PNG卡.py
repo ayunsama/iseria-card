@@ -4,6 +4,9 @@
 成品卡 伊瑟利亚大陆3.9.png 的 chara 与 ccv3 两个 tEXt 块（双格式同步替换），
 图像数据（IHDR/IDAT/IEND）保持原样不动。
 
+硬性标准：写入前强制执行 `node 校验3.9成品卡.mjs` 全部 6 项门禁校验，
+任何一项不通过直接拦截中止，绝不允许坏包覆盖成品卡。
+
 用法（先 bundle 再运行本脚本）:
     node tavern_sync.mjs bundle 伊瑟利亚大陆
     python 打包PNG卡.py
@@ -11,13 +14,18 @@
 import base64
 import json
 import os
+import shutil
 import struct
+import subprocess
 import sys
 import zlib
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PNG = os.path.join(DIR, "伊瑟利亚大陆.json.png")
 TARGET = os.path.join(DIR, "伊瑟利亚大陆3.9.png")
+DEPLOY_PNG = os.path.join(DIR, "部署物", "伊瑟利亚大陆3.9.png")
+DEPLOY_JSON = os.path.join(DIR, "部署物", "伊瑟利亚3.9.json")
+VALIDATOR = os.path.join(DIR, "校验3.9成品卡.mjs")
 
 
 def read_chunks(path):
@@ -48,26 +56,20 @@ def write_chunks(path, chunks):
 
 
 def main():
+    if not os.path.exists(JSON_PNG):
+        sys.exit(f"未找到中间产物 {JSON_PNG}，请先执行: node tavern_sync.mjs bundle 伊瑟利亚大陆")
+
     card_json = open(JSON_PNG, "rb").read()
     card = json.loads(card_json)
     data = card.get("data", card)
     scripts = data.get("extensions", {}).get("tavern_helper", {}).get("scripts", [])
     regexes = data.get("extensions", {}).get("regex_scripts", [])
-    script_names = {s.get("name") for s in scripts}
-    regex_names = {r.get("scriptName") for r in regexes}
-    # 防回退护栏：禁止陈旧 3.7 底包意外覆盖 3.9 精简架构
-    forbidden_scripts = {"桥接脚本", "意图预判注入器"} & script_names
-    if forbidden_scripts or "叙事减负自动化脚本" not in script_names or "英灵与魔王对话框·统一" not in regex_names:
-        sys.exit(
-            f"[防回退护栏拦截] 检测到待打包 JSON 疑似陈旧 3.7 工程产物！"
-            f" 禁用脚本={sorted(forbidden_scripts)} | 含叙事减负={'叙事减负自动化脚本' in script_names} | "
-            f"含英灵统一对话={'英灵与魔王对话框·统一' in regex_names}。已中止写入以防覆盖 3.9 成品卡！"
-        )
-    print(f"新卡数据: {data.get('name')} v{data.get('character_version')} | "
+    print(f"待写入卡数据: {data.get('name')} v{data.get('character_version')} | "
           f"脚本 {len(scripts)} 个 | 正则 {len(regexes)} 条 | 世界书 {len(data.get('character_book', {}).get('entries', []))} 条")
 
     chunks = read_chunks(TARGET)  # 原位读取成品卡，保留其图像数据
-    b64 = base64.b64encode(card_json)
+    compact_json = json.dumps(card, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    b64 = base64.b64encode(compact_json)
     replaced = set()
     for chunk in chunks:
         if chunk[0] == b"tEXt":
@@ -77,15 +79,28 @@ def main():
                 replaced.add(kw)
     for kw in (b"chara", b"ccv3"):
         if kw not in replaced:
-            # 缺哪个补哪个（置于 IEND 之前）
             chunks.insert(-1, [b"tEXt", kw + b"\x00" + b64])
 
     tmp = TARGET + ".tmp"
     write_chunks(tmp, chunks)
+
+    # 强制执行 6 项硬性门禁校验 + 与现有成品卡 Diff 对比
+    if not os.path.exists(VALIDATOR):
+        os.remove(tmp)
+        sys.exit(f"[强制门禁中止] 缺少校验脚本: {VALIDATOR}")
+    ret = subprocess.run(["node", VALIDATOR, tmp, "--compare", TARGET])
+    if ret.returncode != 0:
+        os.remove(tmp)
+        sys.exit("[强制门禁拦截] 校验未通过，已销毁临时文件，原成品卡未被修改！")
+
     os.replace(tmp, TARGET)
+    os.makedirs(os.path.dirname(DEPLOY_PNG), exist_ok=True)
+    shutil.copy2(TARGET, DEPLOY_PNG)
+    with open(DEPLOY_JSON, "w", encoding="utf-8") as jf:
+        json.dump(card, jf, ensure_ascii=False, indent=2)
     os.remove(JSON_PNG)
-    print(f"已生成 {TARGET}（{os.path.getsize(TARGET)} 字节），"
-          f"替换块: {sorted(k.decode() for k in replaced)}，已删除中间产物 {os.path.basename(JSON_PNG)}")
+    print(f"已通过门禁并生成 {TARGET}（{os.path.getsize(TARGET)} 字节），"
+          f"同步部署物，已删除中间产物 {os.path.basename(JSON_PNG)}")
 
 
 if __name__ == "__main__":
