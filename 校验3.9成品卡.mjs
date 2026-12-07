@@ -193,6 +193,9 @@ const era = wb.find(e => (e.comment || e.name) === '纪元触发器（三轨：�
 assert(era && (era.content.includes('七市议会') || era.content.includes('关隘')), '三轨纪元触发器缺少细化西境战役内容');
 const judge = wb.find(e => (e.comment || e.name) === '[判定规则]');
 assert(judge && judge.content.includes('@dmg') && judge.content.includes('@roll'), '[判定规则] 缺少新版 @dmg/@roll 减负协议');
+const combat = wb.find(e => (e.comment || e.name) === '[战斗回合协议]');
+assert(combat && !combat.content.includes('必须使用[骰子池]'), '[战斗回合协议] 严禁残留旧版 必须使用[骰子池] 要求');
+assert(combat && combat.content.includes('@dmg(') && combat.content.includes('@cost(') && combat.content.includes('@roll('), '[战斗回合协议] 必须包含 @roll/@cost/@dmg 脚本简短结算块');
 const oldSpiritTags = wb.filter(e => (e.comment || '').startsWith('英灵/') && /<英灵技/.test(e.content || ''));
 assert.equal(oldSpiritTags.length, 0, `有 ${oldSpiritTags.length} 条英灵世界书残留旧 <英灵技 标签`);
 console.log(`  ✅ [5/6] 世界书门禁通过 (${wb.length}条唯一零重复，前传细化/判定减负/英灵协议全同步)`);
