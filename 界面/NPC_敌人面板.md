@@ -439,12 +439,45 @@
             return best ? (BEAST_AVATAR_BASE + best) : '';
         }
 
+        function extractTagBody(raw, tags) {
+            var re = new RegExp('<(?:' + tags.join('|') + ')>([\\s\\S]*?)<\\/(?:' + tags.join('|') + ')>', 'i');
+            var m = String(raw || '').match(re);
+            return m ? m[1] : '';
+        }
+        function pickField(t, keys) {
+            var pat = keys.join('|');
+            var m = t.match(new RegExp('\\[(?:' + pat + ')\\|([^\\]]*)\\]', 'i'));
+            if (m) return m[1].trim();
+            var m2 = t.match(new RegExp('(?:^|[\\n|])\\s*(?:' + pat + ')\\s*[:：]\\s*([^\\r\\n|\\]]+)', 'i'));
+            return m2 ? m2[1].trim() : '';
+        }
+        function pickHpPair(t) {
+            var hp = t.match(/\[HP\|([^\|]+)\|([^\]]+)\]/i);
+            if (hp) return { cur: parseInt(hp[1], 10) || 0, max: parseInt(hp[2], 10) || 0 };
+            var hp2 = t.match(/HP\s*[:：]?\s*(\d+)\s*\/\s*(\d+)/i);
+            if (hp2) return { cur: parseInt(hp2[1], 10) || 0, max: parseInt(hp2[2], 10) || 0 };
+            return null;
+        }
+        function pickAttrs(t) {
+            var at = t.match(/\[属性\|力量([^\|]+)\|敏捷([^\|]+)\|体质([^\|]+)\|智力([^\|]+)\|感知([^\|]+)\|魅力([^\]]+)\]/);
+            if (at) {
+                return {str:parseInt(at[1],10)||0,dex:parseInt(at[2],10)||0,con:parseInt(at[3],10)||0,int:parseInt(at[4],10)||0,wis:parseInt(at[5],10)||0,cha:parseInt(at[6],10)||0};
+            }
+            var am = t.match(/\[属性\|([^\]]+)\]/) || t.match(/(?:^|[\n|])\s*属性\s*[:：]\s*([^\r\n\]]+)/);
+            var src = am ? am[1] : t;
+            var getOne = function(k) {
+                var km = src.match(new RegExp(k + '\\s*[:：]?\\s*(-?\\d+)'));
+                return km ? (parseInt(km[1], 10) || 0) : 0;
+            };
+            return { str: getOne('力量'), dex: getOne('敏捷'), con: getOne('体质'), int: getOne('智力'), wis: getOne('感知'), cha: getOne('魅力') };
+        }
+
         function detectType(d) {
-            if (d.indexOf('<enemy_data>') !== -1) return 'enemy';
-            if (d.indexOf('<npc_data>') !== -1) return 'npc';
-            if (d.indexOf('<summon_data>') !== -1) return 'summon';
-            if (d.indexOf('<contract_data>') !== -1) return 'contract';
-            if (d.indexOf('<cluster_data>') !== -1) return 'cluster';
+            if (/<(?:enemy_data|敌方数据)>/i.test(d)) return 'enemy';
+            if (/<(?:npc_data|ally_data|友军数据)>/i.test(d)) return 'npc';
+            if (/<(?:summon_data|召唤物数据)>/i.test(d)) return 'summon';
+            if (/<(?:contract_data|契约兽数据)>/i.test(d)) return 'contract';
+            if (/<(?:cluster_data|集群数据)>/i.test(d)) return 'cluster';
             return null;
         }
 
@@ -453,23 +486,21 @@
                      attr:{str:0,dex:0,con:0,int:0,wis:0,cha:0},attacks:[],abilities:[],
                      ougis:[],powers:[],mechanics:[],
                      weak:'',resist:'',immune:'',loot:[],exp:0,appear:'',status:''};
-            var m = raw.match(/<enemy_data>([\s\S]*?)<\/enemy_data>/);
-            if(!m) return r;
-            var t = m[1];
+            var t = extractTagBody(raw, ['enemy_data', '敌方数据']);
+            if(!t) return r;
             var g = function(re){var x=t.match(re);return x?x[1]:'';};
-            r.name=g(/\[名称\|([^\]]+)\]/);
+            r.name=pickField(t, ['名称', '姓名', '单位']);
             r.img=g(/\[图链\|([^\]]+)\]/);
-            r.type=g(/\[种类\|([^\]]+)\]/);
-            r.race=g(/\[种族\|([^\]]+)\]/);
-            r.tier=g(/\[等阶\|([^\]]+)\]/);
-            r.level=parseInt(g(/\[等级\|([^\]]+)\]/))||0;
-            var hp=t.match(/\[HP\|([^\|]+)\|([^\]]+)\]/);
-            if(hp){r.hpCur=parseInt(hp[1])||0;r.hpMax=parseInt(hp[2])||0;}
-            r.def=parseInt(g(/\[防御值\|([^\]]+)\]/))||0;
-            r.spd=parseInt(g(/\[移动速度\|([^\]]+)\]/))||0;
-            r.init=parseInt(g(/\[先攻修正\|([^\]]+)\]/))||0;
-            var at=t.match(/\[属性\|力量([^\|]+)\|敏捷([^\|]+)\|体质([^\|]+)\|智力([^\|]+)\|感知([^\|]+)\|魅力([^\]]+)\]/);
-            if(at){r.attr={str:parseInt(at[1])||0,dex:parseInt(at[2])||0,con:parseInt(at[3])||0,int:parseInt(at[4])||0,wis:parseInt(at[5])||0,cha:parseInt(at[6])||0};}
+            r.type=pickField(t, ['种类']);
+            r.race=pickField(t, ['种族']);
+            r.tier=pickField(t, ['等阶', '位阶']);
+            r.level=parseInt(pickField(t, ['等级']))||0;
+            var hp=pickHpPair(t);
+            if(hp){r.hpCur=hp.cur;r.hpMax=hp.max;}
+            r.def=parseInt(pickField(t, ['防御值', '防御']))||0;
+            r.spd=parseInt(pickField(t, ['移动速度', '速度']))||0;
+            r.init=parseInt(pickField(t, ['先攻修正', '先攻']))||0;
+            r.attr=pickAttrs(t);
             var ax=/\[攻击\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\]]*)\]/g,am;
             while((am=ax.exec(t))!==null){r.attacks.push({name:am[1],type:am[2],hit:am[3],dmg:am[4],eff:am[5]});}
             var bx=/\[能力\|([^\|]+)\|([^\]]+)\]/g,bm;
@@ -499,25 +530,23 @@
                      ougis:[],powers:[],mechanics:[],
                      appear:'',personality:'',bgStory:'',blessing:'',attitude:'',affinity:50,functions:[],status:'',loadVar:'',
                      equips:[],items:[]};
-            var m = raw.match(/<npc_data>([\s\S]*?)<\/npc_data>/);
-            if(!m) return r;
-            var t = m[1];
+            var t = extractTagBody(raw, ['npc_data', 'ally_data', '友军数据']);
+            if(!t) return r;
             var g = function(re){var x=t.match(re);return x?x[1]:'';};
-            r.name=g(/\[姓名\|([^\]]+)\]/);
-            r.race=g(/\[种族\|([^\]]+)\]/);
-            r.gender=g(/\[性别\|([^\]]+)\]/);
-            r.age=g(/\[年龄\|([^\]]+)\]/);
-            r.identity=g(/\[身份\|([^\]]+)\]/);
-            r.faction=g(/\[所属势力\|([^\]]+)\]/);
-            r.tier=g(/\[等阶\|([^\]]+)\]/);
-            r.level=parseInt(g(/\[等级\|([^\]]+)\]/))||0;
-            var hp=t.match(/\[HP\|([^\|]+)\|([^\]]+)\]/);
-            if(hp){r.hpCur=parseInt(hp[1])||0;r.hpMax=parseInt(hp[2])||0;}
-            r.def=parseInt(g(/\[防御值\|([^\]]+)\]/))||0;
-            r.spd=parseInt(g(/\[移动速度\|([^\]]+)\]/))||0;
-            r.init=parseInt(g(/\[先攻修正\|([^\]]+)\]/))||0;
-            var at=t.match(/\[属性\|力量([^\|]+)\|敏捷([^\|]+)\|体质([^\|]+)\|智力([^\|]+)\|感知([^\|]+)\|魅力([^\]]+)\]/);
-            if(at){r.attr={str:parseInt(at[1])||0,dex:parseInt(at[2])||0,con:parseInt(at[3])||0,int:parseInt(at[4])||0,wis:parseInt(at[5])||0,cha:parseInt(at[6])||0};}
+            r.name=pickField(t, ['姓名', '名称', '单位']);
+            r.race=pickField(t, ['种族']);
+            r.gender=pickField(t, ['性别']);
+            r.age=pickField(t, ['年龄']);
+            r.identity=pickField(t, ['身份']);
+            r.faction=pickField(t, ['所属势力']);
+            r.tier=pickField(t, ['等阶', '位阶']);
+            r.level=parseInt(pickField(t, ['等级']))||0;
+            var hp=pickHpPair(t);
+            if(hp){r.hpCur=hp.cur;r.hpMax=hp.max;}
+            r.def=parseInt(pickField(t, ['防御值', '防御']))||0;
+            r.spd=parseInt(pickField(t, ['移动速度', '速度']))||0;
+            r.init=parseInt(pickField(t, ['先攻修正', '先攻']))||0;
+            r.attr=pickAttrs(t);
             var ax=/\[攻击\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\]]*)\]/g,am;
             while((am=ax.exec(t))!==null){r.attacks.push({name:am[1],type:am[2],hit:am[3],dmg:am[4],eff:am[5]});}
             var bx=/\[能力\|([^\|]+)\|([^\]]+)\]/g,bm;
@@ -552,25 +581,23 @@
                      attr:{str:0,dex:0,con:0,int:0,wis:0,cha:0},attacks:[],abilities:[],
                      ougis:[],powers:[],mechanics:[],
                      weak:'',resist:'',immune:'',appear:'',status:'',caster:'',duration:''};
-            var m = raw.match(/<summon_data>([\s\S]*?)<\/summon_data>/);
-            if(!m) return r;
-            var t = m[1];
+            var t = extractTagBody(raw, ['summon_data', '召唤物数据']);
+            if(!t) return r;
             var g = function(re){var x=t.match(re);return x?x[1]:'';};
-            r.name=g(/\[名称\|([^\]]+)\]/);
-            r.race=g(/\[种族\|([^\]]+)\]/);
-            r.tier=g(/\[等阶\|([^\]]+)\]/);
-            r.level=parseInt(g(/\[等级\|([^\]]+)\]/))||0;
-            var hp=t.match(/\[HP\|([^\|]+)\|([^\]]+)\]/);
-            if(hp){r.hpCur=parseInt(hp[1])||0;r.hpMax=parseInt(hp[2])||0;}
+            r.name=pickField(t, ['名称', '姓名', '单位']);
+            r.race=pickField(t, ['种族']);
+            r.tier=pickField(t, ['等阶', '位阶']);
+            r.level=parseInt(pickField(t, ['等级']))||0;
+            var hp=pickHpPair(t);
+            if(hp){r.hpCur=hp.cur;r.hpMax=hp.max;}
             var mp=t.match(/\[MP\|([^\|]+)\|([^\]]+)\]/);
             if(mp){r.mpCur=parseInt(mp[1])||0;r.mpMax=parseInt(mp[2])||0;}
             var sp=t.match(/\[SP\|([^\|]+)\|([^\]]+)\]/);
             if(sp){r.spCur=parseInt(sp[1])||0;r.spMax=parseInt(sp[2])||0;}
-            r.def=parseInt(g(/\[防御值\|([^\]]+)\]/))||0;
-            r.spd=parseInt(g(/\[移动速度\|([^\]]+)\]/))||0;
-            r.init=parseInt(g(/\[先攻修正\|([^\]]+)\]/))||0;
-            var at=t.match(/\[属性\|力量([^\|]+)\|敏捷([^\|]+)\|体质([^\|]+)\|智力([^\|]+)\|感知([^\|]+)\|魅力([^\]]+)\]/);
-            if(at){r.attr={str:parseInt(at[1])||0,dex:parseInt(at[2])||0,con:parseInt(at[3])||0,int:parseInt(at[4])||0,wis:parseInt(at[5])||0,cha:parseInt(at[6])||0};}
+            r.def=parseInt(pickField(t, ['防御值', '防御']))||0;
+            r.spd=parseInt(pickField(t, ['移动速度', '速度']))||0;
+            r.init=parseInt(pickField(t, ['先攻修正', '先攻']))||0;
+            r.attr=pickAttrs(t);
             var ax=/\[攻击\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\]]*)\]/g,am;
             while((am=ax.exec(t))!==null){r.attacks.push({name:am[1],type:am[2],hit:am[3],dmg:am[4],eff:am[5]});}
             var bx=/\[能力\|([^\|]+)\|([^\]]+)\]/g,bm;
@@ -600,30 +627,28 @@
                      ougis:[],powers:[],mechanics:[],
                      breath:null,weak:'',resist:'',immune:'',
                      appear:'',personality:'',faction:'',bgStory:'',status:''};
-            var m = raw.match(/<contract_data>([\s\S]*?)<\/contract_data>/);
-            if(!m) return r;
-            var t = m[1];
+            var t = extractTagBody(raw, ['contract_data', '契约兽数据']);
+            if(!t) return r;
             var g = function(re){var x=t.match(re);return x?x[1]:'';};
-            r.name=g(/\[名称\|([^\]]+)\]/);
-            r.race=g(/\[种族\|([^\]]+)\]/);
-            r.job=g(/\[职业\|([^\]]+)\]/);
-            r.caster=g(/\[契约主\|([^\]]+)\]/);
-            r.tier=g(/\[等阶\|([^\]]+)\]/);
-            r.level=parseInt(g(/\[等级\|([^\]]+)\]/))||0;
-            r.size=g(/\[体型\|([^\]]+)\]/);
-            r.element=g(/\[元素属性\|([^\]]+)\]/);
-            r.bond=parseInt(g(/\[羁绊\|([^\]]+)\]/))||0;
-            var hp=t.match(/\[HP\|([^\|]+)\|([^\]]+)\]/);
-            if(hp){r.hpCur=parseInt(hp[1])||0;r.hpMax=parseInt(hp[2])||0;}
+            r.name=pickField(t, ['名称', '姓名', '单位']);
+            r.race=pickField(t, ['种族']);
+            r.job=pickField(t, ['职业']);
+            r.caster=pickField(t, ['契约主']);
+            r.tier=pickField(t, ['等阶', '位阶']);
+            r.level=parseInt(pickField(t, ['等级']))||0;
+            r.size=pickField(t, ['体型']);
+            r.element=pickField(t, ['元素属性']);
+            r.bond=parseInt(pickField(t, ['羁绊']))||0;
+            var hp=pickHpPair(t);
+            if(hp){r.hpCur=hp.cur;r.hpMax=hp.max;}
             var mp=t.match(/\[MP\|([^\|]+)\|([^\]]+)\]/);
             if(mp){r.mpCur=parseInt(mp[1])||0;r.mpMax=parseInt(mp[2])||0;}
             var sp=t.match(/\[SP\|([^\|]+)\|([^\]]+)\]/);
             if(sp){r.spCur=parseInt(sp[1])||0;r.spMax=parseInt(sp[2])||0;}
-            r.def=parseInt(g(/\[防御值\|([^\]]+)\]/))||0;
-            r.spd=parseInt(g(/\[移动速度\|([^\]]+)\]/))||0;
-            r.init=parseInt(g(/\[先攻修正\|([^\]]+)\]/))||0;
-            var at=t.match(/\[属性\|力量([^\|]+)\|敏捷([^\|]+)\|体质([^\|]+)\|智力([^\|]+)\|感知([^\|]+)\|魅力([^\]]+)\]/);
-            if(at){r.attr={str:parseInt(at[1])||0,dex:parseInt(at[2])||0,con:parseInt(at[3])||0,int:parseInt(at[4])||0,wis:parseInt(at[5])||0,cha:parseInt(at[6])||0};}
+            r.def=parseInt(pickField(t, ['防御值', '防御']))||0;
+            r.spd=parseInt(pickField(t, ['移动速度', '速度']))||0;
+            r.init=parseInt(pickField(t, ['先攻修正', '先攻']))||0;
+            r.attr=pickAttrs(t);
             var ax=/\[攻击\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\]]*)\]/g,am;
             while((am=ax.exec(t))!==null){r.attacks.push({name:am[1],type:am[2],hit:am[3],dmg:am[4],eff:am[5]});}
             var bx=/\[能力\|([^\|]+)\|([^\]]+)\]/g,bm;
@@ -653,26 +678,24 @@
                      attr:{str:0,dex:0,con:0,int:0,wis:0,cha:0},attacks:[],tactics:[],abilities:[],
                      ougis:[],powers:[],mechanics:[],
                      weak:'',resist:'',immune:'',loot:[],exp:0,appear:'',status:''};
-            var m = raw.match(/<cluster_data>([\s\S]*?)<\/cluster_data>/);
-            if(!m) return r;
-            var t = m[1];
+            var t = extractTagBody(raw, ['cluster_data', '集群数据']);
+            if(!t) return r;
             var g = function(re){var x=t.match(re);return x?x[1]:'';};
-            r.name=g(/\[名称\|([^\]]+)\]/);
-            r.type=g(/\[种类\|([^\]]+)\]/);
-            r.race=g(/\[种族\|([^\]]+)\]/);
-            r.count=parseInt(g(/\[数量\|([^\]]+)\]/))||0;
-            r.remain=parseInt(g(/\[剩余数量\|([^\]]+)\]/))||0;
-            r.itier=g(/\[个体等阶\|([^\]]+)\]/);
-            r.ilevel=parseInt(g(/\[个体等级\|([^\]]+)\]/))||0;
-            r.avgHp=parseInt(g(/\[平均生命值\|([^\]]+)\]/))||0;
-            var hp=t.match(/\[HP\|([^\|]+)\|([^\]]+)\]/);
-            if(hp){r.hpCur=parseInt(hp[1])||0;r.hpMax=parseInt(hp[2])||0;}
-            r.def=parseInt(g(/\[防御值\|([^\]]+)\]/))||0;
-            r.spd=parseInt(g(/\[移动速度\|([^\]]+)\]/))||0;
-            r.init=parseInt(g(/\[先攻修正\|([^\]]+)\]/))||0;
-            r.smart=g(/\[智慧\|([^\]]+)\]/);
-            var at=t.match(/\[属性\|力量([^\|]+)\|敏捷([^\|]+)\|体质([^\|]+)\|智力([^\|]+)\|感知([^\|]+)\|魅力([^\]]+)\]/);
-            if(at){r.attr={str:parseInt(at[1])||0,dex:parseInt(at[2])||0,con:parseInt(at[3])||0,int:parseInt(at[4])||0,wis:parseInt(at[5])||0,cha:parseInt(at[6])||0};}
+            r.name=pickField(t, ['名称', '姓名', '单位']);
+            r.type=pickField(t, ['种类']);
+            r.race=pickField(t, ['种族']);
+            r.count=parseInt(pickField(t, ['数量']))||0;
+            r.remain=parseInt(pickField(t, ['剩余数量']))||0;
+            r.itier=pickField(t, ['个体等阶', '等阶', '位阶']);
+            r.ilevel=parseInt(pickField(t, ['个体等级', '等级']))||0;
+            r.avgHp=parseInt(pickField(t, ['平均生命值']))||0;
+            var hp=pickHpPair(t);
+            if(hp){r.hpCur=hp.cur;r.hpMax=hp.max;}
+            r.def=parseInt(pickField(t, ['防御值', '防御']))||0;
+            r.spd=parseInt(pickField(t, ['移动速度', '速度']))||0;
+            r.init=parseInt(pickField(t, ['先攻修正', '先攻']))||0;
+            r.smart=pickField(t, ['智慧']);
+            r.attr=pickAttrs(t);
             var ax=/\[集群攻击\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\|]+)\|([^\]]*)\]/g,am;
             while((am=ax.exec(t))!==null){r.attacks.push({name:am[1],type:am[2],hit:am[3],dmg:am[4],eff:am[5]});}
             var tx=/\[战术\|([^\|]+)\|([^\]]+)\]/g,tm;

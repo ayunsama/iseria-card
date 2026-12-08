@@ -6375,7 +6375,7 @@
     - 正则名称: "NPC/敌人面板"
       id: "0d01fdeb-d882-4834-aa94-72524ddcadeb"
       启用: true
-      查找表达式: "/(<enemy_data>[\\s\\S]*?</enemy_data>|<npc_data>[\\s\\S]*?</npc_data>|<summon_data>[\\s\\S]*?</summon_data>|<contract_data>[\\s\\S]*?</contract_data>|<cluster_data>[\\s\\S]*?</cluster_data>)/g"
+      查找表达式: "/(<(enemy_data|npc_data|ally_data|summon_data|contract_data|cluster_data|敌方数据|友军数据|召唤物数据|契约兽数据|集群数据)>[\\s\\S]*?<\\/\\2>)/g"
       修剪掉: []
       文件: "界面/NPC_敌人面板"
       来源:
