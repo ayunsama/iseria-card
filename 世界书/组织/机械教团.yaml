@@ -1,4 +1,4 @@
-<组织·机械教团>:
+<% var _triIf = !!(getvar('终焉纪元IF线',{scope:'local'})||getvar('stat_data.终焉纪元IF线',{defaults:false})); var _triPq = !!(getvar('前传DLC',{scope:'local'})||getvar('stat_data.世界.前传开启',{defaults:false})); %><% if (_triIf || _triPq) { %><% } else { %><组织·机械教团>:
   基本信息:
     全称: 机械教团（自称"轮转圣团"）
     性质: 跨国地下技术结社·构装信仰教团
@@ -21,3 +21,4 @@
 
   标志性异变: 近年各地车间圣堂的构装体开始出现"多出来的动作"——上发条时多一声轮咬合、报废造物深夜自发转动半圈。教团将上述现象逐条记录为齿轮先知苏醒的征兆
 </组织·机械教团>
+<% } %>
