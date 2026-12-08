@@ -150,17 +150,26 @@ function parseInitVal(resText) {
 
 function simulateOneMatch(seed, opts = {}) {
   const withPastDemonLords = !!opts.withAdds;
+  const legendaryAdds = !!opts.legendaryAdds;
+  const noAbsDomain = !!opts.noAbsDomain;
   const preAwaken = !!opts.preAwaken;
+  const focusIlya = !!opts.focusIlya;
+  const bossFirst = !!opts.bossFirst;
   const customBossHp = opts.bossHp || 1200;
   const rng = makeRng(seed);
   const sd = preAwaken ? makeFourLegendsPre() : makeFourLegends();
   const boss = { name: '奥姆尼斯（绝望相）', hp: customBossHp, maxHp: customBossHp, def: 22, rank: '神话' };
 
-  // 历代魔王降临召唤池（75% / 50% / 25%）
-  const pastThresholds = [
-    { pct: 0.75, triggered: false, name: '初代魔王·加尔巴罗斯', hp: 360, maxHp: 360, def: 22, atkBonus: 16, dmgDice: '4d10+10', rank: '传说' },
-    { pct: 0.50, triggered: false, name: '二代魔王·奥斯维尔', hp: 280, maxHp: 280, def: 20, atkBonus: 17, dmgDice: '5d10+10', rank: '传说' },
-    { pct: 0.25, triggered: false, name: '三代魔王·残壳伊莉丝', hp: 220, maxHp: 220, def: 19, atkBonus: 14, dmgDice: '4d8+8', rank: '传说' },
+  // 历代魔王降临召唤池（75% / 50% / 25%，可选史诗原版或传说加强版）
+  const pastThresholds = legendaryAdds ? [
+    { pct: 0.75, triggered: false, name: '霸王·加尔巴罗斯(传说)', hp: 520, maxHp: 520, def: 27, atkBonus: 18, dmgDice: '4d10+12', rank: '传说', isPhys: true },
+    { pct: 0.50, triggered: false, name: '理之主·奥斯维尔(传说)', hp: 380, maxHp: 380, def: 22, atkBonus: 16, dmgDice: '6d8+8', rank: '传说', silenceMage: true },
+    { pct: 0.25, triggered: false, name: '残壳·伊莉丝(传说)', hp: 280, maxHp: 280, def: 19, atkBonus: 14, dmgDice: '4d8+6', rank: '传说' },
+    { pct: 0.25, triggered: false, name: '万兽之门·亚斯塔禄(传说)', hp: 340, maxHp: 340, def: 21, atkBonus: 14, dmgDice: '4d10+8', rank: '传说', isPhys: true },
+  ] : [
+    { pct: 0.75, triggered: false, name: '初代魔王·加尔巴罗斯', hp: 400, maxHp: 400, def: 25, atkBonus: 14, dmgDice: '4d10+10', rank: '史诗', isPhys: true },
+    { pct: 0.50, triggered: false, name: '二代魔王·奥斯维尔', hp: 300, maxHp: 300, def: 20, atkBonus: 12, dmgDice: '6d8', rank: '史诗', silenceMage: true },
+    { pct: 0.25, triggered: false, name: '三代魔王·残壳伊莉丝', hp: 200, maxHp: 200, def: 16, atkBonus: 10, dmgDice: '4d8', rank: '史诗' },
   ];
   const activeAdds = [];
 
@@ -174,7 +183,8 @@ function simulateOneMatch(seed, opts = {}) {
     lilithDomainRounds: 4, // 开局展开深渊领域·魔女王座（持续4轮：敌无法回血 + 每轮2d12）
     lilithBarrierUsed: false,
     lilithBarrierRounds: 0,
-    ilyaAbsDomainUsed: false, // 绝对领域：单次受击上限25%
+    ilyaAbsDomainUsed: noAbsDomain, // 若开启 noAbsDomain 则直接视为无绝对领域
+    ilyaSilenced: false,
     bossOugiUsed: false,
     stunned: { '艾莉卡·冯·艾森': 0, '莉莉丝·诺恩': 0, '科里维坦·库尔德': 0, '伊利亚·艾尔诺尔': 0 },
   };
@@ -198,7 +208,7 @@ function simulateOneMatch(seed, opts = {}) {
     { name: '莉莉丝·诺恩', side: 'ally', init: parseInt((initRes.text.match(/莉莉丝:\s*(-?\d+)/) || [])[1] || '10', 10) },
     { name: '科里维坦·库尔德', side: 'ally', init: parseInt((initRes.text.match(/科里维坦:\s*(-?\d+)/) || [])[1] || '10', 10) },
     { name: '伊利亚·艾尔诺尔', side: 'ally', init: parseInt((initRes.text.match(/伊利亚:\s*(-?\d+)/) || [])[1] || '10', 10) },
-    { name: '奥姆尼斯（绝望相）', side: 'boss', init: parseInt((initRes.text.match(/魔王:\s*(-?\d+)/) || [])[1] || '10', 10) },
+    { name: '奥姆尼斯（绝望相）', side: 'boss', init: bossFirst ? 999 : parseInt((initRes.text.match(/魔王:\s*(-?\d+)/) || [])[1] || '10', 10) },
   ].sort((a, b) => b.init - a.init);
 
   function applyDamageToAlly(targetName, rawDmg, dmgType) {
@@ -355,6 +365,10 @@ function simulateOneMatch(seed, opts = {}) {
             totalDmgToBoss += hitBoss('科里维坦·库尔德', '4d10+10+3d8', '力量', 3, true, false, 0.9);
           }
         } else if (unit.name === '伊利亚·艾尔诺尔') {
+          if (state.ilyaSilenced) {
+            state.ilyaSilenced = false;
+            continue;
+          }
           // 觉醒版真理刻印：每轮共释放 3 次 12d10；未觉醒版：每轮 1 次 6d8
           const casts = preAwaken ? 1 : 3;
           const spellDice = preAwaken ? '6d8' : '12d10';
@@ -383,9 +397,23 @@ function simulateOneMatch(seed, opts = {}) {
             }
           }
         } else {
-          // 轮流使用：触须横扫(前排2人) / 酸液喷吐(随机2人) / 遗民哀嚎(全队8d8)
+          // 轮流使用：若开启 focusIlya 且伊利亚存活，魔王优先用高伤物理/酸液双连或锁头点名伊利亚！
+          const ilyaAlive = allies.includes('伊利亚·艾尔诺尔');
           const move = round % 3;
-          if (move === 1) {
+          if (focusIlya && ilyaAlive) {
+            // 优先使用 触须横扫（近战物理+20，对伊利亚无75%魔免！）+ 顺带扫到艾莉卡
+            const targets = ['伊利亚·艾尔诺尔', ...allies.filter(n => n !== '伊利亚·艾尔诺尔').slice(0, 1)];
+            for (const tn of targets) {
+              if (getAllyRef(tn).基础状态.HP.当前 <= 0) continue;
+              const tDef = getAllyRef(tn).防御值;
+              const hitRoll = engine.rewriteMessageWithResults(sd, `@roll(奥姆尼斯（绝望相）, 力量, DC=${tDef}, 加值=5)`, { rng });
+              if (['成功', '大成功'].includes(parseRollOutcome(hitRoll.text))) {
+                const isCrit = /d20\(20\)/.test(hitRoll.text);
+                const dRes = engine.rewriteMessageWithResults(sd, `@dmg(奥姆尼斯（绝望相）, ${tn}, 8d12+20, 暴击=${isCrit})`, { rng });
+                applyDamageToAlly(tn, parseDamageResult(dRes.text), 'physical');
+              }
+            }
+          } else if (move === 1) {
             // 触须横扫打击2个活着的单位
             const targets = allies.slice(0, 2);
             for (const tn of targets) {
@@ -426,13 +454,17 @@ function simulateOneMatch(seed, opts = {}) {
         for (const add of activeAdds) {
           const al2 = aliveAllies();
           if (!al2.length) break;
-          const tn = al2[Math.floor(rng() * al2.length)];
+          if (add.silenceMage && al2.includes('伊利亚·艾尔诺尔') && rng() < 0.5) {
+            state.ilyaSilenced = true;
+          }
+          const tn = (focusIlya && al2.includes('伊利亚·艾尔诺尔')) ? '伊利亚·艾尔诺尔' : al2[Math.floor(rng() * al2.length)];
           const tDef = getAllyRef(tn).防御值;
           const d20 = Math.floor(rng() * 20) + 1;
           if (d20 === 20 || d20 + add.atkBonus >= tDef) {
             const dRes = engine.rewriteMessageWithResults(sd, `@dmg(${add.dmgDice})`, { rng });
-            const rawD = Math.round(parseDamageResult(dRes.text) * 2.2);
-            applyDamageToAlly(tn, rawD, 'magic');
+            const mult = add.rank === '传说' ? 2.2 : 1.8;
+            const rawD = Math.round(parseDamageResult(dRes.text) * mult);
+            applyDamageToAlly(tn, rawD, add.isPhys ? 'physical' : 'magic');
           }
         }
       }
@@ -444,17 +476,20 @@ function simulateOneMatch(seed, opts = {}) {
     rounds: round,
     survivors: aliveAllies().length,
     bossHpLeft: boss.hp,
+    ilyaDead: getAllyRef('伊利亚·艾尔诺尔').基础状态.HP.当前 <= 0,
   };
 }
 
 function runSuite(label, n, opts = {}) {
   let wins = 0;
+  let ilyaDeaths = 0;
   let totalRounds = 0;
   let totalSurvivorsOnWin = 0;
   let bossHpOnLoss = 0;
   const t0 = Date.now();
   for (let i = 1; i <= n; i++) {
     const res = simulateOneMatch(10000 + i * 37, opts);
+    if (res.ilyaDead) ilyaDeaths++;
     if (res.legendsWin) {
       wins++;
       totalSurvivorsOnWin += res.survivors;
@@ -465,16 +500,17 @@ function runSuite(label, n, opts = {}) {
   }
   const ms = Date.now() - t0;
   const winRate = ((wins / n) * 100).toFixed(1);
+  const ilyaDeadRate = ((ilyaDeaths / n) * 100).toFixed(1);
   const avgRounds = (totalRounds / n).toFixed(2);
   const avgSurv = wins ? (totalSurvivorsOnWin / wins).toFixed(2) : '0.00';
   const avgBossLeft = (n - wins) ? (bossHpOnLoss / (n - wins)).toFixed(0) : '0';
   console.log(`\n=== [${label}] (${n}局 | 耗时 ${ms}ms) ===`);
-  console.log(`小队胜率: ${wins}/${n} (${winRate}%)`);
+  console.log(`小队胜率: ${wins}/${n} (${winRate}%) | 伊利亚阵亡率: ${ilyaDeaths}/${n} (${ilyaDeadRate}%)`);
   console.log(`平均结束回合: ${avgRounds} 轮 | 胜场平均存活: ${avgSurv}/4 人 | 败场魔王平均剩HP: ${avgBossLeft}`);
 }
 
 const N = parseInt(process.argv[2] || '500', 10);
-runSuite('场景A：四传奇觉醒版 vs 魔王三阶段·绝望相（1200HP·纯本体）', N, { withAdds: false });
-runSuite('场景B：四传奇觉醒版 vs 魔王三阶段·绝望相（1200HP·含历代魔王降临）', N, { withAdds: true });
-runSuite('场景C：四传奇未觉醒版(史诗) vs 魔王三阶段·绝望相（1200HP·含降临）', N, { withAdds: true, preAwaken: true });
-runSuite('场景D：数值试探——魔王三阶段调至 4500HP(含降临) vs 四传奇觉醒版', N, { withAdds: true, bossHp: 4500 });
+runSuite('场景A：保留绝对领域 + 传说历代（2500HP·不刻意锁头）', N, { withAdds: true, legendaryAdds: true, noAbsDomain: false, bossHp: 2500 });
+runSuite('场景B：保留绝对领域 + 传说历代（2500HP·正常先攻锁头伊利亚）', N, { withAdds: true, legendaryAdds: true, noAbsDomain: false, focusIlya: true, bossHp: 2500 });
+runSuite('场景C：保留绝对领域 + 传说历代（2500HP·魔王先手锁头伊利亚）', N, { withAdds: true, legendaryAdds: true, noAbsDomain: false, focusIlya: true, bossFirst: true, bossHp: 2500 });
+runSuite('场景D：对比参考·去掉绝对领域 + 传说历代（2500HP·不刻意锁头）', N, { withAdds: true, legendaryAdds: true, noAbsDomain: true, bossHp: 2500 });
