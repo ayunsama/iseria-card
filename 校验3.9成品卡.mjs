@@ -190,7 +190,7 @@ const dupWb = [...seenWb.entries()].filter(([, cnt]) => cnt > 1).map(([k, cnt]) 
 assert.equal(dupWb.length, 0, `世界书存在重复条目: ${dupWb.join(', ')}`);
 assert(!seenWb.has('图腾诸神'), '世界书不应存在重复旧条目 图腾诸神');
 assert(!seenWb.has('纪元触发器'), '世界书不应存在重复旧条目 纪元触发器');
-const era = wb.find(e => (e.comment || e.name) === '纪元触发器（三轨：主线1497/终焉IF/前传880）');
+const era = wb.find(e => (e.comment || e.name) === '[纪元触发器] 三轨：主线1497/终焉IF/前传880');
 assert(era && (era.content.includes('七市议会') || era.content.includes('关隘')), '三轨纪元触发器缺少细化西境战役内容');
 const judge = wb.find(e => (e.comment || e.name) === '[判定规则]');
 assert(judge && judge.content.includes('@dmg') && judge.content.includes('@roll'), '[判定规则] 缺少新版 @dmg/@roll 减负协议');
