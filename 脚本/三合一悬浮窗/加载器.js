@@ -1,12 +1,12 @@
 // 伊瑟利亚 · 三合一悬浮窗 — 远程加载器（缓存优先模式）
-// 真实代码: github.com/ayunsama/iseria-ui@7feaf1c/scripts/三合一悬浮窗.js
+// 真实代码: github.com/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js
 // 策略: localStorage缓存秒启动(离线可用) + 后台检查更新提示刷新 + CDN三镜像容灾
-const _yzKey = 'iseria_cache_三合一悬浮窗_7feaf1c';
+const _yzKey = 'iseria_cache_三合一悬浮窗_7741959';
 try { localStorage.removeItem('iseria_cache_三合一悬浮窗'); } catch (_ce) {}
 const _yzMirrors = [
-  'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@7feaf1c/scripts/三合一悬浮窗.js',
-  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@7feaf1c/scripts/三合一悬浮窗.js',
-  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@7feaf1c/scripts/三合一悬浮窗.js',
+  'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js',
+  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js',
+  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js',
 ];
 async function _yzRun(_code, _src) {
   try {
