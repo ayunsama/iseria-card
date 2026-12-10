@@ -16,7 +16,7 @@ var _atDG = ['矿道崽的锤法：个子还没镐高就会抡锤', '深脉守�
 %>
 <% if (_ageDG >= 0) { %>
 <拂晓余烬·盾卫>
-<% if (!(['杜根·布莱索'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+<% if (!(['杜根·布莱索'].some(function (n) { var _c = (getvar('stat_data.同伴', { defaults: {} }) || {})[n]; return !!(_c && _c.HP && _c.攻击); }))) { %>
 拂晓余烬小队·盾卫·杜根·布莱索: 基本信息: 姓名: 杜根·布莱索
  种族: 矮人
  性别: 男

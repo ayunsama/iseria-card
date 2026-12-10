@@ -85,12 +85,13 @@ const wb = d.character_book?.entries || [];
 const scriptNames = scripts.map(s => s.name);
 const forbiddenScripts = ['桥接脚本', '意图预判注入器', 'PVE竞技场'].filter(n => scriptNames.includes(n));
 assert.equal(forbiddenScripts.length, 0, `禁止包含已废弃脚本: ${forbiddenScripts.join(', ')}`);
-assert.equal(scripts.length, 14, `脚本数量应为 14，实际为 ${scripts.length}: ${scriptNames.join(', ')}`);
+assert.equal(scripts.length, 15, `脚本数量应为 15，实际为 ${scripts.length}: ${scriptNames.join(', ')}`);
 const autoSc = scripts.find(s => s.name === '叙事减负自动化脚本');
 assert(autoSc && autoSc.enabled === true, '叙事减负自动化脚本必须存在且启用');
 assert(autoSc.content.includes('iseria_cache_叙事减负自动化脚本_'), '叙事减负自动化脚本必须使用版本化缓存键');
 assert(scriptNames.includes('职业特性注入器'), '必须包含职业特性注入器');
-console.log('  ✅ [1/6] 脚本门禁通过 (14个干净脚本，无桥接/意图预判/PVE，叙事减负自动化已启用)');
+assert(scriptNames.includes('工具调用增强'), '必须包含工具调用增强脚本');
+console.log('  ✅ [1/6] 脚本门禁通过 (15个干净脚本，无桥接/意图预判/PVE，叙事减负自动化与ToolCalling增强已启用)');
 
 // ── 门禁 2：正则清单硬断言 ──
 const rxNames = regexes.map(r => r.scriptName);

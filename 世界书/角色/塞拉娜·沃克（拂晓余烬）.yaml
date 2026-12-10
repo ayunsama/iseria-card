@@ -16,7 +16,7 @@ var _atSW = ['样本瓶不离手的学徒：天赋初显', '离塔野法师：�
 %>
 <% if (_ageSW >= 0) { %>
 <拂晓余烬·法师>
-<% if (!(['塞拉娜·沃克'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+<% if (!(['塞拉娜·沃克'].some(function (n) { var _c = (getvar('stat_data.同伴', { defaults: {} }) || {})[n]; return !!(_c && _c.HP && _c.攻击); }))) { %>
 拂晓余烬小队·法师·塞拉娜·沃克: 基本信息: 姓名: 塞拉娜·沃克
  种族: 人类
  性别: 女

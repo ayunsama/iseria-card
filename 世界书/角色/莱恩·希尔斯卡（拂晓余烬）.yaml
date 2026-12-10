@@ -16,7 +16,7 @@ var _atRY = ['追风的孩子：第一把弓是自己削的', '外环射术学�
 %>
 <% if (_ageRY >= 0) { %>
 <拂晓余烬·射手>
-<% if (!(['莱恩·希尔斯卡'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+<% if (!(['莱恩·希尔斯卡'].some(function (n) { var _c = (getvar('stat_data.同伴', { defaults: {} }) || {})[n]; return !!(_c && _c.HP && _c.攻击); }))) { %>
 拂晓余烬小队·射手·莱恩·希尔斯卡: 基本信息: 姓名: 莱恩·希尔斯卡
  种族: 精灵
  性别: 男

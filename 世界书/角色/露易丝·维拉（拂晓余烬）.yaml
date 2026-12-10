@@ -16,7 +16,7 @@ var _atLW = ['抱着父亲长剑的沉默孤女：还没学会挥它', '十二�
 %>
 <% if (_ageLW >= 0) { %>
 <拂晓余烬·队长>
-<% if (!(['露易丝·维拉'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+<% if (!(['露易丝·维拉'].some(function (n) { var _c = (getvar('stat_data.同伴', { defaults: {} }) || {})[n]; return !!(_c && _c.HP && _c.攻击); }))) { %>
 拂晓余烬小队·队长·露易丝·维拉: 基本信息: 姓名: 露易丝·维拉
  种族: 人类
  性别: 女

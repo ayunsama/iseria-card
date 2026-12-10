@@ -16,7 +16,7 @@ var _atLL = ['在祷词与歌声中长大的幼女：铁蹄尚未落下', '（�
 %>
 <% if (_ageLL >= 0) { %>
 <拂晓余烬·牧师>
-<% if (!(['莉莉安·哈洛'].some(function (n) { return !!((getvar('stat_data.同伴', { defaults: {} }) || {})[n]); }))) { %>
+<% if (!(['莉莉安·哈洛'].some(function (n) { var _c = (getvar('stat_data.同伴', { defaults: {} }) || {})[n]; return !!(_c && _c.HP && _c.攻击); }))) { %>
 拂晓余烬小队·牧师·莉莉安·哈洛: 基本信息: 姓名: 莉莉安·哈洛
  种族: 人类
  性别: 女
