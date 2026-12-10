@@ -562,7 +562,8 @@
             r.bgStory=g(/\[背景故事\|([^\]]+)\]/);
             r.blessing=g(/\[加护\|([^\]]*)\]/);
             r.attitude=g(/\[态度\|([^\]]+)\]/);
-            r.affinity=parseInt(g(/\[好感度\|([^\]]+)\]/))||50;
+            var _af = parseInt(g(/\[好感度\|([^\]]+)\]/), 10);
+            r.affinity = isNaN(_af) ? 50 : _af;
             var fx=/\[功能\|([^\]]+)\]/g,fm;
             while((fm=fx.exec(t))!==null){r.functions.push(fm[1]);}
             r.status=g(/\[状态\|([^\]]*)\]/);
@@ -685,7 +686,8 @@
             r.type=pickField(t, ['种类']);
             r.race=pickField(t, ['种族']);
             r.count=parseInt(pickField(t, ['数量']))||0;
-            r.remain=parseInt(pickField(t, ['剩余数量']))||0;
+            var _rm=parseInt(pickField(t, ['剩余数量']), 10);
+            r.remain=isNaN(_rm)?r.count:_rm;
             r.itier=pickField(t, ['个体等阶', '等阶', '位阶']);
             r.ilevel=parseInt(pickField(t, ['个体等级', '等级']))||0;
             r.avgHp=parseInt(pickField(t, ['平均生命值']))||0;
@@ -720,42 +722,62 @@
         }
 
         function fmod(v){return v>0?'+'+v:v.toString();}
+        function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+        function fmtAttrCell(v){
+            var n = Number(v)||0;
+            var mod = Math.floor((n - 10) / 2);
+            return n + '<span style="font-size:10px;opacity:.72;margin-left:2px;">(' + (mod>=0?'+':'') + mod + ')</span>';
+        }
+        function attrCls(v){var m=Math.floor(((Number(v)||0)-10)/2);return m>0?'v-pos':m<0?'v-neg':'v-zero';}
+        function isEmptyPlaceholder(s){return !s || /^(?:无|暂无|无\.|none|-|—|–|n\/a)$/i.test(String(s).trim());}
         function vc(v){return v>0?'v-pos':v<0?'v-neg':'v-zero';}
         function affc(v){return v>=70?'aff-hi':v>=40?'aff-md':'aff-lo';}
 
         /* ===== 奥义 / 权能 渲染块（史诗级大招 / 传说级法则之力） ===== */
-        // ougis: 单行字符串数组，形如 "奥义名: 效果" 或 "奥义名（限定）: 效果"
+        // ougis: 单行字符串数组，兼容半角 ":" 与全角 "："，自动过滤 "无/暂无" 占位
         function ougiBlockList(list, secCls, secLabel, nameCls, descCls) {
-            var h = '';
-            if (!list || !list.length) return h;
-            h += '<div class="' + secCls + '">' + secLabel + '</div>';
+            var items = [];
+            if (!list || !list.length) return '';
             for (var i = 0; i < list.length; i++) {
                 var raw = String(list[i] || '').trim();
-                if (!raw) continue;
-                var idx = raw.indexOf(':');
+                if (!raw || isEmptyPlaceholder(raw)) continue;
+                var cm = raw.match(/[:：]/);
+                var idx = cm ? cm.index : -1;
                 var nm = (idx > -1 ? raw.slice(0, idx) : raw).trim();
                 var ds = (idx > -1 ? raw.slice(idx + 1) : '').trim();
+                if (!nm || isEmptyPlaceholder(nm)) continue;
+                items.push({ nm: nm, ds: ds });
+            }
+            if (!items.length) return '';
+            var h = '<div class="' + secCls + '">' + secLabel + '</div>';
+            for (var j = 0; j < items.length; j++) {
                 h += '<div class="' + (secCls === 'power-sec' ? 'power-block' : 'ougi-block') + '">';
-                h += '<div class="' + nameCls + '">' + nm + '</div>';
-                if (ds) h += '<div class="' + descCls + '">' + ds + '</div>';
+                h += '<div class="' + nameCls + '">' + escHtml(items[j].nm) + '</div>';
+                if (items[j].ds) h += '<div class="' + descCls + '">' + escHtml(items[j].ds) + '</div>';
                 h += '</div>';
             }
             return h;
         }
 
         function mechBlockList(list, secCls, secLabel, nameCls, descCls) {
-            var h = '';
-            if (!list || !list.length) return h;
-            h += '<div class="' + secCls + '">' + secLabel + '</div>';
+            var items = [];
+            if (!list || !list.length) return '';
             for (var i = 0; i < list.length; i++) {
                 var raw = String(list[i] || '').trim();
-                if (!raw) continue;
-                var idx = raw.indexOf('：');
+                if (!raw || isEmptyPlaceholder(raw)) continue;
+                var cm = raw.match(/[:：]/);
+                var idx = cm ? cm.index : -1;
                 var nm = (idx > -1 ? raw.slice(0, idx) : raw).trim();
                 var ds = (idx > -1 ? raw.slice(idx + 1) : '').trim();
+                if (!nm || isEmptyPlaceholder(nm)) continue;
+                items.push({ nm: nm, ds: ds });
+            }
+            if (!items.length) return '';
+            var h = '<div class="' + secCls + '">' + secLabel + '</div>';
+            for (var j = 0; j < items.length; j++) {
                 h += '<div class="mech-block">';
-                h += '<div class="' + nameCls + '">' + nm + '</div>';
-                if (ds) h += '<div class="' + descCls + '">' + ds + '</div>';
+                h += '<div class="' + nameCls + '">' + escHtml(items[j].nm) + '</div>';
+                if (items[j].ds) h += '<div class="' + descCls + '">' + escHtml(items[j].ds) + '</div>';
                 h += '</div>';
             }
             return h;
@@ -1142,10 +1164,10 @@
             h+='<div class="tri-cell"><div class="tri-label">速度</div><div class="tri-val">'+d.spd+'尺</div></div>';
             h+='<div class="tri-cell"><div class="tri-label">先攻</div><div class="tri-val">'+fmod(d.init)+'</div></div>';
             h+='</div>';
-            h+='<div class="sec-head">◆ 属性修正</div>';
+            h+='<div class="sec-head">◆ 基础属性</div>';
             h+='<div class="attr-grid">';
             var an=['力','敏','体','智','感','魅'],ak=['str','dex','con','int','wis','cha'];
-            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+vc(v)+'">'+fmod(v)+'</div></div>';}
+            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+attrCls(v)+'">'+fmtAttrCell(v)+'</div></div>';}
             h+='</div>';
             if(d.attacks.length>0){h+='<div class="sec-head">◆ 攻击方式</div>';for(var j=0;j<d.attacks.length;j++){var a=d.attacks[j];h+='<div class="atk-block"><div class="atk-top"><span class="atk-name">'+a.name+'</span><span class="atk-type-tag">'+a.type+'</span></div>';h+='<div class="atk-nums"><span>命中 <strong>'+a.hit+'</strong></span><span>伤害 <strong>'+a.dmg+'</strong></span></div>';if(a.eff)h+='<div class="atk-eff">'+a.eff+'</div>';h+='</div>';}}
             if(d.abilities.length>0){h+='<div class="sec-head">◆ 特殊能力</div>';for(var k=0;k<d.abilities.length;k++){var b=d.abilities[k];h+='<div class="abl-block"><div class="abl-name">✦ '+b.name+'</div><div class="abl-desc">'+b.desc+'</div></div>';}}
@@ -1191,17 +1213,17 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             h+='</div>';
             h+='<div class="panel-body">';
             h+='<div class="tri-grid">';
-            h+='<div class="tri-cell"><div class="tri-label">个体</div><div class="tri-val">'+(d.remain||d.count)+' / '+(d.count||0)+'</div></div>';
+            h+='<div class="tri-cell"><div class="tri-label">个体</div><div class="tri-val">'+d.remain+' / '+(d.count||0)+'</div></div>';
             h+='<div class="tri-cell"><div class="tri-label">个体生命</div><div class="tri-val">'+d.avgHp+'</div></div>';
             h+='<div class="tri-cell"><div class="tri-label">防御值</div><div class="tri-val">'+d.def+'</div></div>';
             h+='<div class="tri-cell"><div class="tri-label">速度</div><div class="tri-val">'+d.spd+'尺</div></div>';
             h+='<div class="tri-cell"><div class="tri-label">先攻</div><div class="tri-val">'+fmod(d.init)+'</div></div>';
             h+='<div class="tri-cell"><div class="tri-label">等阶</div><div class="tri-val">'+(d.itier||'普通')+'</div></div>';
             h+='</div>';
-            h+='<div class="sec-head">◆ 属性修正</div>';
+            h+='<div class="sec-head">◆ 基础属性</div>';
             h+='<div class="attr-grid">';
             var an=['力','敏','体','智','感','魅'],ak=['str','dex','con','int','wis','cha'];
-            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+vc(v)+'">'+fmod(v)+'</div></div>';}
+            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+attrCls(v)+'">'+fmtAttrCell(v)+'</div></div>';}
             h+='</div>';
             if(d.attacks.length>0){h+='<div class="sec-head">◆ 集群攻击</div>';for(var j=0;j<d.attacks.length;j++){var a=d.attacks[j];h+='<div class="atk-block"><div class="atk-top"><span class="atk-name">'+a.name+'</span><span class="atk-type-tag">'+a.type+'</span></div>';h+='<div class="atk-nums"><span>命中 <strong>'+a.hit+'</strong></span><span>伤害 <strong>'+a.dmg+'</strong></span></div>';if(a.eff)h+='<div class="atk-eff">'+a.eff+'</div>';h+='</div>';}}
             if(smart && d.tactics.length>0){h+='<div class="sec-head">◆ 战术</div>';for(var t=0;t<d.tactics.length;t++){var tc=d.tactics[t];h+='<div class="abl-block"><div class="abl-name">⛨ '+tc.name+'</div><div class="abl-desc">'+tc.desc+'</div></div>';}}
@@ -1279,10 +1301,10 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             h+='<div class="tri-cell"><div class="tri-label">等阶</div><div class="tri-val" style="font-size:14px">'+(d.tier||'普通')+'</div></div>';
             h+='</div>';
 
-            /* 属性 */
+            /* 基础属性 */
             h+='<div class="attr-grid">';
             var an=['力','敏','体','智','感','魅'],ak=['str','dex','con','int','wis','cha'];
-            for(var j=0;j<6;j++){var v=d.attr[ak[j]];h+='<div class="attr-cell"><div class="attr-label">'+an[j]+'</div><div class="attr-val '+vc(v)+'">'+fmod(v)+'</div></div>';}
+            for(var j=0;j<6;j++){var v=d.attr[ak[j]];h+='<div class="attr-cell"><div class="attr-label">'+an[j]+'</div><div class="attr-val '+attrCls(v)+'">'+fmtAttrCell(v)+'</div></div>';}
             h+='</div>';
 
             /* 攻击 */
@@ -1399,10 +1421,10 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             h+='<div class="tri-cell"><div class="tri-label">先攻</div><div class="tri-val">'+fmod(d.init)+'</div></div>';
             h+='</div>';
 
-            h+='<div class="sec-head">◆ 属性修正</div>';
+            h+='<div class="sec-head">◆ 基础属性</div>';
             h+='<div class="attr-grid">';
             var an=['力','敏','体','智','感','魅'],ak=['str','dex','con','int','wis','cha'];
-            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+vc(v)+'">'+fmod(v)+'</div></div>';}
+            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+attrCls(v)+'">'+fmtAttrCell(v)+'</div></div>';}
             h+='</div>';
 
             if(d.attacks.length>0){h+='<div class="sec-head">◆ 攻击方式</div>';for(var j=0;j<d.attacks.length;j++){var a=d.attacks[j];h+='<div class="atk-block"><div class="atk-top"><span class="atk-name">'+a.name+'</span><span class="atk-type-tag">'+a.type+'</span></div>';h+='<div class="atk-nums"><span>命中 <strong>'+a.hit+'</strong></span><span>伤害 <strong>'+a.dmg+'</strong></span></div>';if(a.eff)h+='<div class="atk-eff">'+a.eff+'</div>';h+='</div>';}}
@@ -1472,7 +1494,7 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             h+='<div class="divider">─ ✦ ─</div>';
 
             /* 元素切换条：点击切换面板元素主题（边框/HP/吐息/标题随之变色） */
-            h+='<div class="elem-switch">';
+            h+='<div class="elem-switch" id="elem-switch">';
             var elems=['火','水','风','土','雷','冰','光','暗'];
             for(var es=0;es<elems.length;es++){var en=elems[es];h+='<button class="elem-btn'+(en===d.element?' active':'')+'" data-elem="'+en+'">'+en+'</button>';}
             h+='</div>';
@@ -1503,10 +1525,10 @@ if(d.mechanics&&d.mechanics.length>0){h+=mechBlockList(d.mechanics,'mech-sec','�
             h+='<div class="tri-cell"><div class="tri-label">先攻</div><div class="tri-val">'+fmod(d.init)+'</div></div>';
             h+='</div>';
 
-            h+='<div class="sec-head">◆ 属性修正</div>';
+            h+='<div class="sec-head">◆ 基础属性</div>';
             h+='<div class="attr-grid">';
             var an=['力','敏','体','智','感','魅'],ak=['str','dex','con','int','wis','cha'];
-            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+vc(v)+'">'+fmod(v)+'</div></div>';}
+            for(var i=0;i<6;i++){var v=d.attr[ak[i]];h+='<div class="attr-cell"><div class="attr-label">'+an[i]+'</div><div class="attr-val '+attrCls(v)+'">'+fmtAttrCell(v)+'</div></div>';}
             h+='</div>';
 
             if(d.attacks.length>0){h+='<div class="sec-head">◆ 攻击方式</div>';for(var j=0;j<d.attacks.length;j++){var a=d.attacks[j];h+='<div class="atk-block"><div class="atk-top"><span class="atk-name">'+a.name+'</span><span class="atk-type-tag">'+a.type+'</span></div>';h+='<div class="atk-nums"><span>命中 <strong>'+a.hit+'</strong></span><span>伤害 <strong>'+a.dmg+'</strong></span></div>';if(a.eff)h+='<div class="atk-eff">'+a.eff+'</div>';h+='</div>';}}
