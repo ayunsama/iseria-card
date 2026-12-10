@@ -1,57 +1,81 @@
-// 伊瑟利亚 · 三合一悬浮窗 — 远程加载器（缓存优先模式）
-// 真实代码: github.com/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js
-// 策略: localStorage缓存秒启动(离线可用) + 后台检查更新提示刷新 + CDN三镜像容灾
-const _yzKey = 'iseria_cache_三合一悬浮窗_7741959';
-try { localStorage.removeItem('iseria_cache_三合一悬浮窗'); } catch (_ce) {}
+// 伊瑟利亚 · 三合一悬浮窗 — 远程加载器（仓库外链 + 本地缓存秒开 + 一键检查更新）
+// 真实代码: https://github.com/ayunsama/iseria-ui/blob/main/scripts/三合一悬浮窗.js
+const _yzKey = 'iseria_cache_三合一悬浮窗_main_v1';
+try {
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith('iseria_cache_三合一悬浮窗') && k !== _yzKey) localStorage.removeItem(k);
+  }
+} catch (_ce) {}
 const _yzMirrors = [
-  'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js',
-  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js',
-  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@7741959/scripts/三合一悬浮窗.js',
+  'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/三合一悬浮窗.js',
+  'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/三合一悬浮窗.js',
+  'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/三合一悬浮窗.js',
+  'https://raw.githubusercontent.com/ayunsama/iseria-ui/main/scripts/三合一悬浮窗.js',
 ];
+
+async function _yzFetchLatest() {
+  for (const _yzUrl of _yzMirrors) {
+    try {
+      const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!_r.ok) continue;
+      const _code = await _r.text();
+      if (_code && _code.includes('__HUB_VER')) return _code;
+    } catch (_e) {}
+  }
+  return null;
+}
+
 async function _yzRun(_code, _src) {
   try {
-    const _burl = URL.createObjectURL(new Blob([_code], { type: 'text/javascript' }));
-    await import(_burl);
+    (0, eval)(_code);
     return true;
-  } catch (_be) {
-    console.warn('[伊瑟利亚外链脚本] ' + _src + ' Blob模块失败, 回退全局执行:', _be);
-    try { (0, eval)(_code); return true; } catch (_e2) { return false; }
+  } catch (_e2) {
+    console.warn('[伊瑟利亚外链脚本] ' + _src + ' eval失败, 尝试Blob模块:', _e2);
+    try {
+      const _burl = URL.createObjectURL(new Blob([_code], { type: 'text/javascript' }));
+      await import(_burl);
+      return true;
+    } catch (_be) { return false; }
   }
 }
+
+// 供演武台顶栏「🔄 检查更新」按钮手动触发强制更新
+const _yzCheckUpdate = async () => {
+  let _old = null;
+  try { _old = localStorage.getItem(_yzKey); } catch (_e) {}
+  const _code = await _yzFetchLatest();
+  if (!_code) return 'offline';
+  if (_old && _code === _old) return 'latest';
+  try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+  return 'updated';
+};
+try {
+  window.__ISERIA_PVE_CHECK_UPDATE__ = _yzCheckUpdate;
+  if (window.parent && window.parent !== window) window.parent.__ISERIA_PVE_CHECK_UPDATE__ = _yzCheckUpdate;
+} catch (_e) {}
+
 let _yzCached = null;
 try { _yzCached = localStorage.getItem(_yzKey); } catch (_e) {}
 let _yzBooted = false;
 if (_yzCached) {
   _yzBooted = await _yzRun(_yzCached, '本地缓存');
-  if (_yzBooted) console.info('[伊瑟利亚外链脚本] 三合一悬浮窗 缓存启动成功（后台检查更新中）');
-  else try { localStorage.removeItem(_yzKey); } catch (_e) {}
+  if (!_yzBooted) try { localStorage.removeItem(_yzKey); } catch (_e) {}
 }
 if (!_yzBooted) {
-  let _yzErr;
-  for (const _yzUrl of _yzMirrors) {
-    try {
-      const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!_r.ok) throw new Error('HTTP ' + _r.status);
-      const _code = await _r.text();
-      try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
-      _yzBooted = await _yzRun(_code, 'CDN');
-      if (_yzBooted) { console.info('[伊瑟利亚外链脚本] 三合一悬浮窗 加载成功'); break; }
-    } catch (_e) { _yzErr = _e; console.warn('[伊瑟利亚外链脚本] 镜像失败:', _yzUrl, _e); }
+  const _code = await _yzFetchLatest();
+  if (_code) {
+    try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+    _yzBooted = await _yzRun(_code, 'CDN');
   }
-  if (!_yzBooted) toastr.error('三合一悬浮窗 外链加载失败：' + (_yzErr?.message || _yzErr) + '（三个镜像均不可达且无可用缓存，请检查网络）', '伊瑟利亚脚本');
+  if (!_yzBooted && typeof toastr !== 'undefined') {
+    toastr.error('三合一悬浮窗 外链加载失败，请检查网络或镜像连通性', '伊瑟利亚脚本');
+  }
 } else {
-  (async () => {
-    for (const _yzUrl of _yzMirrors) {
-      try {
-        const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!_r.ok) return;
-        const _code = await _r.text();
-        if (_code && _code !== _yzCached) {
-          try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
-          if (typeof toastr !== 'undefined') toastr.info('脚本有新版本，刷新页面后生效', '伊瑟利亚脚本');
-        }
-        return;
-      } catch (_e) {}
+  setTimeout(async () => {
+    const _code = await _yzFetchLatest();
+    if (_code && _code !== _yzCached) {
+      try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+      if (typeof toastr !== 'undefined') toastr.info('工作台与演武台有新版本，刷新页面后生效', '伊瑟利亚脚本');
     }
-  })();
+  }, 1500);
 }
