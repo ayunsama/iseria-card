@@ -46,7 +46,10 @@ const _yzCheckUpdate = async () => {
   const _code = await _yzFetchLatest();
   if (!_code) return 'offline';
   if (_old && _code === _old) return 'latest';
-  try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+  try {
+    if (localStorage.getItem(_yzKey) !== _old) return 'latest';
+    localStorage.setItem(_yzKey, _code);
+  } catch (_le) { return 'offline'; }
   return 'updated';
 };
 try {
@@ -59,12 +62,12 @@ try { _yzCached = localStorage.getItem(_yzKey); } catch (_e) {}
 let _yzBooted = false;
 if (_yzCached) {
   _yzBooted = await _yzRun(_yzCached, '本地缓存');
-  if (!_yzBooted) try { localStorage.removeItem(_yzKey); } catch (_e) {}
+  if (!_yzBooted) try { if (localStorage.getItem(_yzKey) === _yzCached) localStorage.removeItem(_yzKey); _yzCached = null; } catch (_e) {}
 }
 if (!_yzBooted) {
   const _code = await _yzFetchLatest();
   if (_code) {
-    try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+    try { if (localStorage.getItem(_yzKey) === _yzCached) localStorage.setItem(_yzKey, _code); } catch (_le) {}
     _yzBooted = await _yzRun(_code, 'CDN');
   }
   if (!_yzBooted && typeof toastr !== 'undefined') {
@@ -74,7 +77,10 @@ if (!_yzBooted) {
   setTimeout(async () => {
     const _code = await _yzFetchLatest();
     if (_code && _code !== _yzCached) {
-      try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+      try {
+        if (localStorage.getItem(_yzKey) !== _yzCached) return;
+        localStorage.setItem(_yzKey, _code);
+      } catch (_le) { return; }
       if (typeof toastr !== 'undefined') toastr.info('工作台与演武台有新版本，刷新页面后生效', '伊瑟利亚脚本');
     }
   }, 1500);

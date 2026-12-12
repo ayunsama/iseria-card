@@ -17,7 +17,9 @@
         }
 
         .scroll-panel {
-            max-width: 430px;
+            width: 100%;
+            max-width: 900px;
+            overflow-wrap: anywhere;
             margin: 0 auto;
             position: relative;
             border-radius: 4px;
@@ -113,7 +115,11 @@
         .aff-md { background: linear-gradient(90deg, #3070a0, #4090cc); }
         .aff-hi { background: linear-gradient(90deg, #b03060, #d04080); box-shadow: 0 0 4px rgba(200,60,100,0.3); }
 
-        .panel-body { padding: 4px 24px 16px; }
+        .panel-body { padding: 4px clamp(10px, 4vw, 28px) 16px; }
+        @media (max-width: 480px) {
+            body { padding: 5px 2px; }
+            .scroll-border { padding: 2px; }
+        }
         .sec-head { font-size: 13px; font-weight: 700; color: #5a3a10; letter-spacing: 2px; padding: 10px 0 6px; border-bottom: 1px dashed #c0a870; margin-bottom: 8px; }
 
         .tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }

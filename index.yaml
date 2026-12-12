@@ -6232,6 +6232,36 @@
     在编辑时运行: true
     最小深度: null
     最大深度: null
+  - 正则名称: 正文与面板共用卷轴
+    id: iseria-parchment-host
+    启用: true
+    查找表达式: /(<content\s*>[\s\S]*?<\/content\s*>)/gi
+    修剪掉: []
+    文件: 界面/正文与面板共用卷轴
+    来源:
+      用户输入: true
+      AI输出: true
+    作用于:
+      仅格式显示: true
+      仅格式提示词: false
+    在编辑时运行: true
+    最小深度: null
+    最大深度: null
+  - 正则名称: 正文内嵌角色与战斗
+    id: iseria-inline-encounter
+    启用: true
+    查找表达式: /<(战斗结算|检定结算|enemy_data|npc_data|ally_data|summon_data|contract_data|cluster_data|敌方数据|友军数据|召唤物数据|契约兽数据|集群数据)>((?:(?!<\/?content\s*>)[\s\S])*?)<\/\1>(?=(?:(?!<content\s*>)[\s\S])*?<\/content\s*>)/gi
+    修剪掉: []
+    内容: '<script type="text/plain" data-iz-encounter="$1">$2</script>'
+    来源:
+      用户输入: true
+      AI输出: true
+    作用于:
+      仅格式显示: true
+      仅格式提示词: false
+    在编辑时运行: true
+    最小深度: null
+    最大深度: null
   - 正则名称: 正文内独立面板分段
     id: iseria-split-panels
     启用: true
@@ -6853,6 +6883,20 @@
         启用: true
         按钮列表:
         - 名称: 🗞️ 世界动态
+          可见: true
+      数据: {}
+      导出时携带:
+        数据: true
+        按钮: true
+    - 名称: 伊瑟利亚脚本更新器
+      id: 4d4832d6-86b8-4622-972d-006e9e8b7826
+      启用: true
+      类型: 脚本
+      文件: 脚本/伊瑟利亚脚本更新器
+      按钮:
+        启用: true
+        按钮列表:
+        - 名称: 🔄 清缓存并同步更新
           可见: true
       数据: {}
       导出时携带:

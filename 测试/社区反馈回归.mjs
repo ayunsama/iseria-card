@@ -11,7 +11,9 @@ import { gunzipSync } from 'node:zlib';
 
 const require = createRequire(import.meta.url);
 const read = f => fs.readFileSync(f, 'utf8');
-const data = JSON.parse(read(process.argv.slice(2).find(x => !x.startsWith('--')) || '部署物/伊瑟利亚3.9.json')).data;
+const png = fs.readFileSync('伊瑟利亚大陆3.9.png');
+const start = png.indexOf('ccv3\0');
+const data = JSON.parse(Buffer.from(png.subarray(start+5,start+png.readUInt32BE(start-8)).toString(),'base64')).data;
 const preset = JSON.parse(read('伊瑟利亚专属预设5.1.json'));
 const cardRules = data.extensions.regex_scripts;
 const byName = name => cardRules.find(x => x.scriptName === name).replaceString;
@@ -27,7 +29,7 @@ function render(msg) {
   }
   return msg;
 }
-function frames(source) {
+function frames(source, layout) {
   const html = md.makeHtml(render(source));
   const docs = [];
   const rest = html.replace(/<pre[^>]*><code[^>]*>([\s\S]*?)<\/code><\/pre>/g, (_, s) => {
@@ -35,9 +37,10 @@ function frames(source) {
     assert.ok(['html>', '<head>', '<body'].some(tag => doc.includes(tag)), '酒馆助手不能识别的代码块 ' + doc.slice(0, 80));
     assert.ok(/<\/(?:body|html)>\s*$/i.test(doc), '面板提前结束 ' + doc.slice(-100));
     docs.push(doc);
-    return '';
+    return layout ? '<div class="TH-render" data-slot="'+(docs.length-1)+'"></div>' : '';
   });
   assert.doesNotMatch(rest, /pt-footer|pt-av|jrpg-status-wrapper|pt-savebar|<script|&lt;style|[\x60]{3}/i);
+  if (layout) layout.html = rest;
   return docs;
 }
 const dialogue = '{陌生人}<来客|平静>晚安。</来客>';
@@ -66,6 +69,29 @@ for (const name of ['选项栏','隐藏选项栏']) {
   assert.equal(native.replaceString,bound.replaceString);
 }
 console.log('通过  选项栏内外嵌套、重复块、残缺标签、历史过滤及两套预设绑定');
+const npcSample = `<content>城门前，年轻的守卫放下了盾牌。
+<npc_data>
+[姓名|罗恩]
+[种族|人类]
+[性别|男]
+[年龄|22]
+[身份|见习守卫]
+[等阶|普通]
+[等级|2]
+[加护|无]
+[HP|24|24]
+[防御值|14]
+[属性|力量15|敏捷12|体质14|智力10|感知11|魅力10]
+[攻击|铁制长剑|斩击|5|1d8+3|无]
+[能力|举盾格挡|保持防御姿态，保护身后队友。]
+[背景故事|曾是边境村庄的农民，为了买下一块属于自己的田地而注册成为冒险者。]
+</npc_data>
+“请进吧，城里的灯刚刚亮起来。”</content>`;
+const layout = {};
+const npcDocs = frames(npcSample,layout);
+assert.equal(npcDocs.length,2);
+assert.equal(npcDocs.filter(x=>x.includes('pt-tab-wrap')).length,1);
+assert.match(layout.html, /<div class="iz-story-sheet">\s*(?:<div class="TH-render" data-slot="\d"><\/div>\s*){2}<\/div>/);
 const docs = frames(sample);
 const body = docs.find(x => x.includes('第一句'));
 assert.ok(body && body.includes('pt-footer') && body.includes('晚安。'));
@@ -165,6 +191,47 @@ if(process.argv.includes('--browser')){
     const out=execFileSync(chrome,['--headless','--no-first-run','--disable-background-networking','--disable-gpu','--user-data-dir='+path.join(dir,'profile'),'--dump-dom','--virtual-time-budget=4000',pathToFileURL(file).href],{encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:10_000_000,stdio:['ignore','pipe','ignore']});
     assert.ok(out.includes('<body>PASS</body>'), out.slice(-700));
   };
+  const storyHtml = layout.html.replace(/data-slot="(\d+)">/g,(_,n) =>
+    'data-slot="'+n+'"><iframe srcdoc="'+npcDocs[n].replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></iframe>');
+  page(storyHtml,async()=>{
+    const sheet=document.querySelector('.iz-story-sheet');
+    const list=[...sheet.querySelectorAll('iframe')];
+    if(list.length!==2 || !sheet.style.getPropertyValue('--iz-bg1'))throw Error('卷轴未挂载');
+    for(const w of [1200,390,320]){
+      sheet.style.width=w+'px';
+      await new Promise(r=>setTimeout(r,80));
+      const embedded=list[0].contentDocument.querySelector('iframe[title="npc_data"]');
+      const d=embedded.contentDocument, panel=d.querySelector('.scroll-panel');
+      if(!panel || !panel.textContent.includes('罗恩')) throw Error('NPC 未渲染 '+d.body.innerText.slice(0,110));
+      if(panel.offsetWidth<Math.min(850,embedded.clientWidth-20)||d.documentElement.scrollWidth>embedded.clientWidth)throw Error('NPC 宽度异常 '+w+' '+panel.offsetWidth+' '+d.documentElement.scrollWidth);
+      for(const i of [0]){
+        const inner=list[i].contentDocument;
+        if(inner.defaultView.getComputedStyle(inner.querySelector('.pt-footer')).display!=='none')throw Error('重复页尾');
+      }
+    }
+    const radio=list[0].contentDocument.querySelector('input[name="pt-theme"][value="night"]');
+    const before=sheet.style.getPropertyValue('--iz-bg1');
+    radio.click();
+    if(sheet.style.getPropertyValue('--iz-bg1')===before) throw Error('主题未同步');
+    localStorage.removeItem('pt_theme');
+  });
+  console.log('通过  Chrome 同一卷轴内正文、NPC、续段，1200 / 390 / 320 px 与切换主题');
+  if(process.env.ISERIA_SAMPLE){
+    const source=read(process.env.ISERIA_SAMPLE);
+    const pages=frames(source).filter(x=>x.includes('pt-footer'));
+    assert.equal(pages.length,1);
+    const battle=read('../../iseria-ui-clone/battle/combat_panel.html');
+    page('<script>window.fetch=async()=>new Response('+JSON.stringify(battle).replaceAll('<','\\u003c')+')</script>'+pages[0],async()=>{
+      const panels=[...document.querySelectorAll('[data-content] iframe')];
+      if(panels.length!==4 || !panels[0].contentDocument.querySelector('.scroll-panel')) throw Error('面板数量或敌人卡错误 '+panels.length);
+      for(const f of panels){
+        const text=f.contentDocument.body.innerText;
+        if(f.offsetHeight<30 || text.includes('正在展开战斗卷轴') || !text.trim()) throw Error(f.title+': '+f.offsetHeight+' '+text.slice(0,80));
+      }
+      if(!document.querySelector('[data-content]').innerText.includes('第二轮的扑击'))throw Error('尾段丢失');
+    });
+    console.log('通过 原文 1 个正文页面、灰狼卡、3 次结算和尾段');
+  }
   const mockOptions = '<textarea id="send_textarea"></textarea><script>'+
     'var sent=[],commands=[],changes=0,reads=0;document.querySelector("#send_textarea").oninput=()=>changes++;'+
     'window.getChatMessages=id=>id===1 && ++reads>1 ? [{message:'+JSON.stringify(optionsSource)+'}]:[];'+
@@ -235,4 +302,4 @@ if(process.argv.includes('--browser')){
   console.log('通过  Chrome 默认头像、主题、状态栏、AI 模拟生成、手填伙伴、空白主角、换聊天导入、旧档兼容');
 }
 
-export { frames, settled, variable, status, optionBlock };
+export { npcSample, frames, settled, variable, status, optionBlock };

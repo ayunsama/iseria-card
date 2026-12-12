@@ -23,7 +23,7 @@ let _yzBooted = false;
 if (_yzCached) {
   _yzBooted = await _yzRun(_yzCached, '本地缓存');
   if (_yzBooted) console.info('[伊瑟利亚外链脚本] 世界状态 缓存启动成功（后台检查更新中）');
-  else try { localStorage.removeItem(_yzKey); } catch (_e) {}
+  else try { if (localStorage.getItem(_yzKey) === _yzCached) localStorage.removeItem(_yzKey); _yzCached = null; } catch (_e) {}
 }
 if (!_yzBooted) {
   let _yzErr;
@@ -32,7 +32,8 @@ if (!_yzBooted) {
       const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
       if (!_r.ok) throw new Error('HTTP ' + _r.status);
       const _code = await _r.text();
-      try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+      if (!_code.trim() || /^\s*</.test(_code)) continue;
+      try { if (localStorage.getItem(_yzKey) === _yzCached) localStorage.setItem(_yzKey, _code); } catch (_le) {}
       _yzBooted = await _yzRun(_code, 'CDN');
       if (_yzBooted) { console.info('[伊瑟利亚外链脚本] 世界状态 加载成功'); break; }
     } catch (_e) { _yzErr = _e; console.warn('[伊瑟利亚外链脚本] 镜像失败:', _yzUrl, _e); }
@@ -45,8 +46,12 @@ if (!_yzBooted) {
         const _r = await fetch(_yzUrl + '?t=' + Date.now(), { cache: 'no-store' });
         if (!_r.ok) return;
         const _code = await _r.text();
+        if (!_code.trim() || /^\s*</.test(_code)) continue;
         if (_code && _code !== _yzCached) {
-          try { localStorage.setItem(_yzKey, _code); } catch (_le) {}
+          try {
+            if (localStorage.getItem(_yzKey) !== _yzCached) return;
+            localStorage.setItem(_yzKey, _code);
+          } catch (_le) { return; }
           if (typeof toastr !== 'undefined') toastr.info('脚本有新版本，刷新页面后生效', '伊瑟利亚脚本');
         }
         return;

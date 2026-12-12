@@ -86,13 +86,15 @@ const wb = d.character_book?.entries || [];
 const scriptNames = scripts.map(s => s.name);
 const forbiddenScripts = ['桥接脚本', '意图预判注入器', 'PVE竞技场'].filter(n => scriptNames.includes(n));
 assert.equal(forbiddenScripts.length, 0, `禁止包含已废弃脚本: ${forbiddenScripts.join(', ')}`);
-assert.equal(scripts.length, 15, `脚本数量应为 15，实际为 ${scripts.length}: ${scriptNames.join(', ')}`);
+assert.equal(scripts.length, 16, `脚本数量应为 16，实际为 ${scripts.length}: ${scriptNames.join(', ')}`);
+const updater = scripts.find(s => s.name === '伊瑟利亚脚本更新器');
+assert(updater?.enabled && updater.button?.enabled && updater.button.buttons.some(b => b.visible && b.name === '🔄 清缓存并同步更新'), '缺少脚本更新入口');
 const autoSc = scripts.find(s => s.name === '叙事减负自动化脚本');
 assert(autoSc && autoSc.enabled === true, '叙事减负自动化脚本必须存在且启用');
 assert.equal(autoSc.content.trim().replaceAll('\r\n', '\n'), fs.readFileSync(path.join(__dirname, '脚本/叙事减负自动化脚本/叙事减负自动化脚本.js'), 'utf8').trim().replaceAll('\r\n', '\n'), '成品卡必须内置当前叙事脚本，避免旧缓存重新掷骰');
 assert(scriptNames.includes('职业特性注入器'), '必须包含职业特性注入器');
 assert(scriptNames.includes('工具调用增强'), '必须包含工具调用增强脚本');
-console.log('  ✅ [1/6] 脚本门禁通过 (15个干净脚本，无桥接/意图预判/PVE，叙事减负自动化与ToolCalling增强已启用)');
+console.log('  ✅ [1/6] 脚本门禁通过 (16个干净脚本，无桥接/意图预判/PVE，叙事减负自动化与ToolCalling增强已启用)');
 
 // ── 门禁 2：正则清单硬断言 ──
 const rxNames = regexes.map(r => r.scriptName);
@@ -101,10 +103,10 @@ assert.equal(disabledRx.length, 0, `存在未清理的禁用僵尸正则: ${disa
 assert(!rxNames.includes('首页'), '严禁残留已废弃的 首页 正则');
 assert(!rxNames.includes('类数据库面板'), '严禁残留旧版 类数据库面板 正则');
 assert(!rxNames.some(n => /^英灵对话框-/.test(n)), '严禁回流散装旧英灵对话框正则');
-assert.equal(regexes.length, 30, `正则数量应为 30，实际为 ${regexes.length}`);
+assert.equal(regexes.length, 32, `正则数量应为 32，实际为 ${regexes.length}`);
 const requiredRx = [
   '思维链内标签防误触',
-  '状态栏占位去重', '正文内独立面板分段', '清理空正文续段',
+  '状态栏占位去重', '正文与面板共用卷轴', '正文内嵌角色与战斗', '正文内独立面板分段', '清理空正文续段',
   '清理AI误输出HTML注释',
   '对话气泡渲染（统一格式）',
   '英灵与魔王对话框·统一',

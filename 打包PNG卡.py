@@ -81,6 +81,15 @@ def main():
     encoded = base64.b64encode(gzip.compress(opening, mtime=0)).decode("ascii")
     loader["replaceString"] = loader["replaceString"].replace(marker, encoded)
 
+    # 复用独立面板原件。编码后写入正文，避免嵌套代码围栏及正则捕获组二次替换。
+    story = next(r for r in regexes if r["scriptName"].startswith("正文美化·统一"))
+    for key, name in [("NPC", "NPC/敌人面板"), ("BATTLE", "战斗结算面板")]:
+        panel = next(r["replaceString"] for r in regexes if r["scriptName"] == name)
+        html = panel.strip().removeprefix("```html").removesuffix("```").strip()
+        token = "__IZ_" + key + "_HTML__"
+        assert story["replaceString"].count(token) == 1 and "$1" in html
+        story["replaceString"] = story["replaceString"].replace(token, base64.b64encode(html.encode()).decode())
+
     chunks = read_chunks(TARGET)  # 原位读取成品卡，保留其图像数据
     compact_json = json.dumps(card, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     b64 = base64.b64encode(compact_json)
@@ -108,13 +117,9 @@ def main():
         sys.exit("[强制门禁拦截] 校验未通过，已销毁临时文件，原成品卡未被修改！")
 
     os.replace(tmp, TARGET)
-    os.makedirs(os.path.dirname(DEPLOY_PNG), exist_ok=True)
-    shutil.copy2(TARGET, DEPLOY_PNG)
-    with open(DEPLOY_JSON, "w", encoding="utf-8") as jf:
-        json.dump(card, jf, ensure_ascii=False, indent=2)
     os.remove(JSON_PNG)
     print(f"已通过门禁并生成 {TARGET}（{os.path.getsize(TARGET)} 字节），"
-          f"同步部署物，已删除中间产物 {os.path.basename(JSON_PNG)}")
+          f"已删除中间产物 {os.path.basename(JSON_PNG)}")
 
 
 if __name__ == "__main__":
