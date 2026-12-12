@@ -12,6 +12,7 @@
     python 打包PNG卡.py
 """
 import base64
+import gzip
 import json
 import os
 import shutil
@@ -66,6 +67,19 @@ def main():
     regexes = data.get("extensions", {}).get("regex_scripts", [])
     print(f"待写入卡数据: {data.get('name')} v{data.get('character_version')} | "
           f"脚本 {len(scripts)} 个 | 正则 {len(regexes)} 条 | 世界书 {len(data.get('character_book', {}).get('entries', []))} 条")
+
+    # 固定配套开局页，保留外链作为旧 WebView 的回退。
+    opening_path = os.path.join(DIR, "..", "..", "iseria-ui-clone", "开局.html")
+    with open(opening_path, "rb") as source:
+        opening = source.read()
+    if b"collectCompanionDraft" not in opening:
+        sys.exit("开局页缺少伙伴存档支持，请检查 iseria-ui-clone 版本")
+    loader = next(r for r in regexes if r["scriptName"] == "开局")
+    marker = "__ISERIA_OPENING_GZIP__"
+    if loader["replaceString"].count(marker) != 1:
+        sys.exit("开局页内嵌标记不匹配")
+    encoded = base64.b64encode(gzip.compress(opening, mtime=0)).decode("ascii")
+    loader["replaceString"] = loader["replaceString"].replace(marker, encoded)
 
     chunks = read_chunks(TARGET)  # 原位读取成品卡，保留其图像数据
     compact_json = json.dumps(card, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

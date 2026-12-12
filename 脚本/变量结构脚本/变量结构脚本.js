@@ -86,17 +86,26 @@ const 资源条 = () => z.object({
   最大: Math.max(0, r.最大),
   当前: _.clamp(r.当前, 0, Math.max(0, r.最大))
 }));
-// --- 职业信息条：{ 等级, 技能点, grantedLv, grantedSp, 风格 } ---
+// --- 职业信息条：{ 等级, 技能点, grantedLv, grantedSp, 风格, 职业特性, 特性已初始化 } ---
 // grantedLv/grantedSp 是升级脚本的保底追踪字段（默认 -1=未追踪，脚本会自动补齐）。
 // 必须在 schema 显式声明：嵌套 z.object 默认 strip，若不声明，AI 每次变量更新校验时会把这些字段剥掉，
 // 导致升级保底追踪失效、每轮重复补发的老 bug 复发。
 // 风格：自创职业的成长风格（武技/魔法/神术/混合），由状态栏弹窗让玩家选择后写入（升级脚本据此成长）。
+// 职业特性：支持 Lv.1~Lv.5 等级，由创建器或特性注入器写入。
+const 职业特性条 = z.object({
+  名称: str(''),
+  描述: str(''),
+  等级: clampNum(1, 1, 5),
+  来源: str('')
+}).passthrough().prefault({});
 const 职业条 = z.object({
   等级: clampNum(1, 0, 999),
   技能点: safeNum(0).transform(v => Math.max(0, Math.floor(v))),
   grantedLv: safeNum(-1),
   grantedSp: safeNum(-1),
-  风格: str('')
+  风格: str(''),
+  职业特性: z.array(职业特性条).prefault([]),
+  特性已初始化: z.boolean().prefault(false)
 }).prefault({});
 // --- 通用「名称→{描述,等级}」技能类容器 ---
 const 描述等级条 = z.object({
@@ -232,6 +241,9 @@ const Schema = z.object({
     // 四传奇觉醒（AI 可见可写：由剧情决定 true/false；true=已获得命格。
     // EJS 切换规则：紧张度 >85 或 四传奇觉醒.角色名 = true → 输出「获得命格后」，否则「获得命格前」）
     四传奇觉醒: z.record(z.string().describe('传奇名'), z.boolean()).prefault({}),
+    // 神明信仰池（稀疏存储：平时不注册，仅当剧情使某神信仰池发生增减时写入新总值；
+    // 三档阈值：弱神 < 500 ｜ 常神 500~2999 ｜ 强神 ≥ 3000）
+    神明池: z.record(z.string().describe('神明正名'), z.coerce.number()).prefault({}),
     // 世界见闻：世界整体概况 + 各国现状与外交 + 外部局势 + 平行时空 + 各地动态新闻
     世界见闻: z.object({
       世界概况: str(''),
@@ -283,7 +295,11 @@ const Schema = z.object({
       }).prefault({})).prefault({})
     }).prefault({}),
     // 追踪记录（AI 可见可写，按「变量更新规则·追踪记录」insert 流水账；状态栏只读显示）
-    追踪记录: z.record(z.string().describe('记录ID（如 20260827-1432-01）'), 追踪记录条).prefault({})
+    追踪记录: z.record(z.string().describe('记录ID（如 20260827-1432-01）'), 追踪记录条).prefault({}),
+    // 可选扩展门标/剧本信息（不启用时不占默认结构）
+    前传开启: z.boolean().optional(),
+    剧本: z.object({ 名称: str(''), 起始年: safeNum(1497), 紧张度基线: safeNum(35), 简介: str('') }).passthrough().optional(),
+    地下国度: z.object({ 开启: z.boolean().optional(), 起义: z.boolean().optional(), 魔潮: z.boolean().optional() }).passthrough().optional()
   }).prefault({}),
   主角: z.object({
     基础信息: z.object({
@@ -293,7 +309,8 @@ const Schema = z.object({
       信仰: str('无信仰'),
       信仰简述: str(''),
       性别: str(''),
-      年龄: safeNum(0),
+      出生年月日: str(''), // 格式如"圣光历1489年1月1日"；开局确定后永不修改，年龄由脚本按 世界.日期 自动换算
+      年龄: safeNum(0),     // 脚本按 出生年月日 + 世界.日期 自动换算同步（兼容旧档兜底）
       资质: 资质条,  // 资质系统：等级（默认平庸；低劣/普通/优秀/卓越/天才，由高到低影响经验获取效率）+描述(副词段)+效率%
       魔力回路: z.object({
         品阶: str('无回路').transform(v => ['无回路', '低劣', '普通', '优良', '稀有', '完美'].includes(v) ? v : '无回路'),
@@ -560,6 +577,14 @@ const Schema = z.object({
     }).prefault({}),
     // 年龄成长累计已发放购点（1-18 岁共 20；$前缀：AI 不可见，状态栏托管；只认发放记录，不干扰升级所得属性点）
     年龄成长: safeNum(0),
+    // 年龄锚点 & 成长阶段（必须显式声明在 schema 内，否则 Zod strip 会每回合清空锚点导致无法检测跨年成长）
+    年龄锚点: safeNum(0),
+    年龄已核对: safeNum(0),
+    成长阶段: str(''),
+    同伴年龄成长: z.record(z.string(), z.object({
+      锚点: safeNum(0),
+      已发: safeNum(0)
+    }).prefault({})).prefault({}),
     // 追踪记录全量开关（$前缀：AI 不可见；状态栏切换。true=状态变量输出全量流水，false=仅最近 5 条省 token）
     追踪记录全量: z.boolean().prefault(false),
     // NPC事项全量开关（$前缀：AI 不可见；状态栏切换。true=主要NPC时间线全量输出，false=每名NPC仅最近 5 条事项省 token）

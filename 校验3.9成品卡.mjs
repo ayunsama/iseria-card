@@ -13,7 +13,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const __dirname = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');
+import { fileURLToPath } from 'node:url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function parseCardFile(filePath) {
   const buf = fs.readFileSync(filePath);
@@ -88,7 +89,7 @@ assert.equal(forbiddenScripts.length, 0, `禁止包含已废弃脚本: ${forbidd
 assert.equal(scripts.length, 15, `脚本数量应为 15，实际为 ${scripts.length}: ${scriptNames.join(', ')}`);
 const autoSc = scripts.find(s => s.name === '叙事减负自动化脚本');
 assert(autoSc && autoSc.enabled === true, '叙事减负自动化脚本必须存在且启用');
-assert(autoSc.content.includes('iseria_cache_叙事减负自动化脚本_'), '叙事减负自动化脚本必须使用版本化缓存键');
+assert.equal(autoSc.content.trim().replaceAll('\r\n', '\n'), fs.readFileSync(path.join(__dirname, '脚本/叙事减负自动化脚本/叙事减负自动化脚本.js'), 'utf8').trim().replaceAll('\r\n', '\n'), '成品卡必须内置当前叙事脚本，避免旧缓存重新掷骰');
 assert(scriptNames.includes('职业特性注入器'), '必须包含职业特性注入器');
 assert(scriptNames.includes('工具调用增强'), '必须包含工具调用增强脚本');
 console.log('  ✅ [1/6] 脚本门禁通过 (15个干净脚本，无桥接/意图预判/PVE，叙事减负自动化与ToolCalling增强已启用)');
@@ -100,9 +101,10 @@ assert.equal(disabledRx.length, 0, `存在未清理的禁用僵尸正则: ${disa
 assert(!rxNames.includes('首页'), '严禁残留已废弃的 首页 正则');
 assert(!rxNames.includes('类数据库面板'), '严禁残留旧版 类数据库面板 正则');
 assert(!rxNames.some(n => /^英灵对话框-/.test(n)), '严禁回流散装旧英灵对话框正则');
-assert.equal(regexes.length, 27, `正则数量应为 27，实际为 ${regexes.length}`);
+assert.equal(regexes.length, 30, `正则数量应为 30，实际为 ${regexes.length}`);
 const requiredRx = [
   '思维链内标签防误触',
+  '状态栏占位去重', '正文内独立面板分段', '清理空正文续段',
   '清理AI误输出HTML注释',
   '对话气泡渲染（统一格式）',
   '英灵与魔王对话框·统一',
@@ -176,6 +178,16 @@ if (showdown) {
   assert(!htmlOut.includes('&lt;div data-parchment'), 'Showdown 压测发现正文外框被转义爆源码');
   assert(!htmlOut.includes('&lt;style&gt;'), 'Showdown 压测发现 <style> 被转义爆源码');
   assert(!/<pre><code[^>]*>[\s\S]*?(?:data-parchment|isa-dlg|pt-scene|pt-chapter)/.test(htmlOut), 'Showdown 压测发现 HTML 被误判为代码块');
+  // 不预先删除代码块，验证真实嵌套场景能被酒馆助手逐个识别。
+  let mixed = '<content>前文<检定结算>测试</检定结算>中段<StatusPlaceHolderImpl/>后文</content><UpdateVariable>[]</UpdateVariable><StatusPlaceHolderImpl/>';
+  for (const r of regexes) {
+    if (r.markdownOnly && r.placement.includes(2)) mixed = mixed.replace(parseRegexStr(r.findRegex), r.replaceString);
+  }
+  const frames = [...conv.makeHtml(mixed).matchAll(/<pre[^>]*><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)].map(m => m[1]);
+  assert.equal(frames.filter(s => s.includes('jrpg-status-wrapper')).length, 1, '状态栏缺失或重复');
+  assert(frames.some(s => s.includes('前文') && s.includes('pt-footer')), '结算面板截断正文');
+  assert(frames.some(s => s.includes('后文') && s.includes('pt-footer')), '状态栏截断正文');
+  assert(frames.every(s => /&lt;body/i.test(s) && /&lt;\/(?:html|body)&gt;\s*$/i.test(s)), '存在酒馆助手不能识别或未闭合的面板');
   console.log('  ✅ [4/6] Showdown 真实管线压测通过（5/5 通用角色气泡命中，零源码转义/零代码块泄漏）');
 } else {
   console.log('  ✅ [4/6] 正则管线压测通过（5/5 通用角色气泡命中，本地未检出 showdown 跳过 MD 步骤）');

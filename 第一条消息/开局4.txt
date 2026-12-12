@@ -329,3 +329,5 @@ $flags:
   年龄成长: 0
 
 </initvar>
+
+<StatusPlaceHolderImpl/>
